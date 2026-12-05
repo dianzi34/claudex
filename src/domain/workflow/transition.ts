@@ -35,12 +35,23 @@ const submitResult: Handler<"SUBMIT_RESULT"> = (workflow, event) => ({
   latestResult: event.result,
 });
 
+/** The Worker failed (generating or revising): stay put so it can retry (AC-14). */
+const workerFail: Handler<"WORKER_FAIL"> = (workflow, event) => {
+  requireNonBlank("error", event.error);
+  return {
+    ...workflow,
+    workerFailures: workflow.workerFailures + 1,
+    lastWorkerError: event.error,
+  };
+};
+
 const TRANSITIONS: Record<WorkflowState, StateHandlers> = {
   pending: {
     START_GENERATION: (workflow) => ({ ...workflow, state: "generating" }),
   },
   generating: {
     SUBMIT_RESULT: submitResult,
+    WORKER_FAIL: workerFail,
   },
   in_review: {
     REVIEW_APPROVE: (workflow) => ({ ...workflow, state: "awaiting_human" }),
@@ -69,6 +80,7 @@ const TRANSITIONS: Record<WorkflowState, StateHandlers> = {
   },
   revising: {
     SUBMIT_RESULT: submitResult,
+    WORKER_FAIL: workerFail,
   },
   awaiting_human: {
     OWNER_APPROVE: (workflow) => ({ ...workflow, state: "completed" }),

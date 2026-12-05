@@ -25,6 +25,8 @@ export interface Workflow {
   readonly reviewFeedback: readonly string[]; // oldest first; the last item is the latest
   readonly rejectionReason: string | null;
   readonly history: readonly TransitionRecord[]; // oldest first; no timestamps
+  readonly workerFailures: number; // WORKER_FAIL count (AC-14); no retry cap yet
+  readonly lastWorkerError: string | null; // message of the latest WORKER_FAIL
 }
 
 export interface CreateWorkflowInput {
@@ -39,6 +41,7 @@ export type WorkflowEvent =
   | { readonly type: "REVIEW_APPROVE" }
   | { readonly type: "REVIEW_REJECT"; readonly feedback: string }
   | { readonly type: "OWNER_APPROVE" }
-  | { readonly type: "OWNER_REJECT"; readonly reason: string };
+  | { readonly type: "OWNER_REJECT"; readonly reason: string }
+  | { readonly type: "WORKER_FAIL"; readonly error: string };
 
 export type WorkflowEventType = WorkflowEvent["type"];
