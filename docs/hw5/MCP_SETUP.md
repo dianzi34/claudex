@@ -90,5 +90,22 @@ No token is ever committed.
 
 ## Demonstration
 
-待补 — the workflow run with the MCP server (read issue → open PR) and its
-evidence are added after the server is connected.
+Task: open the HW5 pull request from issue #17, using only the GitHub MCP
+server for GitHub (no `gh`, no browser). It ran in a Claude Code session
+started in the repo after the server was approved.
+
+| Step | How                                                          | Result                                                                                                                           |
+| ---- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| 1    | MCP `issue_read` (method `get`, issue #17)                   | Claude read the 7-item checklist and compared it with the files on `chore/17-hw5-skill-mcp`                                      |
+| 2    | `git push -u origin chore/17-hw5-skill-mcp` (approved by me) | branch published; the only step that used git                                                                                    |
+| 3    | MCP `create_pull_request`                                    | [PR #20](https://github.com/dianzi34/claudex/pull/20) into `main`, with the file list, secrets note, status and AI-usage section |
+| 4    | MCP `add_issue_comment`                                      | [comment on #17](https://github.com/dianzi34/claudex/issues/17#issuecomment-7432433108) linking the PR and what is still open    |
+
+What this showed: one prompt took the task from "read the issue" to "PR open
+and the issue updated", and Claude chose what to put in the PR from the
+issue's checklist and the files it found. Before MCP, the same flow needed the
+`gh` CLI installed and logged in on the machine, or manual work in the
+browser.
+
+Evidence (screenshots of `claude mcp list` showing `✓ Connected`, the
+approval prompt, and the MCP tool calls) is in [evidence/](evidence/).
