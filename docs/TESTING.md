@@ -1,7 +1,7 @@
 # ClaudeX — Testing Strategy
 
 Applies to all domain code, starting with the workflow state machine
-(`src/domain/workflow/`, PRD §4). Acceptance criteria (AC-01 … AC-12) are
+(`src/domain/workflow/`, PRD §4). Acceptance criteria (AC-01 … AC-13) are
 defined in `docs/PRD.md` §4.3.
 
 ## 1. TDD cycle
@@ -45,8 +45,8 @@ No AI attribution trailers in commits (see `CLAUDE.md`).
   per source file. Each file covers one group of ACs from a single TDD round.
   For the workflow (plan §6) the files are `create-workflow.test.ts`,
   `generation.test.ts`, `review.test.ts`, `owner-approval.test.ts`,
-  `revision-cap.test.ts`, `owner-rejection.test.ts` and
-  `invalid-transitions.test.ts`.
+  `revision-cap.test.ts`, `owner-rejection.test.ts`,
+  `invalid-transitions.test.ts` and `history.test.ts`.
 - Shared helpers (`validInput()`, `workflowIn(state, opts)`) live in
   `tests/unit/workflow/fixtures.ts`. It isn't a `*.test.ts` file, so Vitest
   doesn't run it as a test.
