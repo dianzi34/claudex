@@ -84,8 +84,8 @@ What we learned setting it up:
   now in the troubleshooting section.
 - **Secrets can leak through tooling.** `claude mcp get github` prints the
   `Authorization` header with the token expanded, and that put a token into a
-  session log. We added a warning to the setup guide, and the token is to be
-  revoked and replaced before submission (待补: confirm once done). Any tool that touches credentials needs the same care as the
+  session log. We revoked that token, issued a new one, and added a
+  warning to the setup guide. Any tool that touches credentials needs the same care as the
   code.
 
 ## 3. What would we build next?
