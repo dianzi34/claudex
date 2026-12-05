@@ -98,7 +98,16 @@ function apply<T extends WorkflowEventType>(
   if (!handler) {
     throw new InvalidTransitionError(workflow.state, event.type);
   }
-  return Object.freeze(handler(workflow, event));
+  const next = handler(workflow, event);
+  const record = Object.freeze({
+    from: workflow.state,
+    to: next.state,
+    eventType: event.type,
+  });
+  return Object.freeze({
+    ...next,
+    history: Object.freeze([...workflow.history, record]),
+  });
 }
 
 export function transition(workflow: Workflow, event: WorkflowEvent): Workflow {

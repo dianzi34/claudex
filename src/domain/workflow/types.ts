@@ -7,6 +7,13 @@ export type WorkflowState =
   | "completed"
   | "rejected";
 
+/** One successful transition, as recorded in `Workflow.history` (AC-13). */
+export interface TransitionRecord {
+  readonly from: WorkflowState;
+  readonly to: WorkflowState;
+  readonly eventType: WorkflowEventType;
+}
+
 export interface Workflow {
   readonly state: WorkflowState;
   readonly description: string;
@@ -17,6 +24,7 @@ export interface Workflow {
   readonly latestResult: string | null;
   readonly reviewFeedback: readonly string[]; // oldest first; the last item is the latest
   readonly rejectionReason: string | null;
+  readonly history: readonly TransitionRecord[]; // oldest first; no timestamps
 }
 
 export interface CreateWorkflowInput {

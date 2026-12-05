@@ -22,5 +22,6 @@ export function createWorkflow(input: CreateWorkflowInput): Workflow {
     latestResult: null,
     reviewFeedback: Object.freeze([]),
     rejectionReason: null,
+    history: Object.freeze([]),
   });
 }
