@@ -36,7 +36,7 @@ Screenshots 02, 04, 06 and 07 are the problems that drove the v2 changes
 | `p2-mcp-01-troubleshoot-missing-GITHUB_PAT.png` | `/mcp` warning when the terminal was opened before `GITHUB_PAT` was set (see Troubleshooting in the setup guide) |
 | `p2-mcp-02-list-pending-approval.png`           | `claude mcp list`: `github` found in `.mcp.json`, pending approval                                               |
 | `p2-mcp-03-approve-server-prompt.png`           | "New MCP server found in this project: github" — approved with "Use this MCP server"                             |
-| `p2-mcp-04-list-connected.png`                  | `claude mcp list` after approval (the `github … ✓ Connected` line is cut off at the bottom — 待补 a full retake) |
+| `p2-mcp-04-list-connected.png`                  | `claude mcp list` after approval: `github: https://api.githubcopilot.com/mcp/ (HTTP) - ✓ Connected`              |
 | `p2-mcp-05-demo-issue-read.png`                 | Demo session: GitHub MCP tools loaded, `github: Get issue details` for #17                                       |
 | `p2-mcp-06-demo-create-pr-and-comment.png`      | "Pull request created successfully" widget from the GitHub MCP server, then the issue comment                    |
 | `p2-mcp-07-demo-report-tools-used.png`          | The three MCP tools used, and that only `git push` went through git                                              |
