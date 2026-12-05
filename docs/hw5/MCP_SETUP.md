@@ -67,11 +67,14 @@ No token is ever committed.
 
    ```powershell
    claude mcp list
-   claude mcp get github
    ```
 
-   `github` should show as connected. Inside a session, `/mcp` lists it and
-   its tools.
+   `github` should show as `✓ Connected`. Inside a session, `/mcp` lists it
+   and its tools.
+
+   **Do not run `claude mcp get github` for screenshots or logs:** it prints
+   the `Authorization` header with the token expanded. If that happens,
+   revoke the token and create a new one.
 
 ## Troubleshooting
 
