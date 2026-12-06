@@ -38,6 +38,8 @@ never has to watch agents argue forever.
 - Full per-task history of every transition and every result version.
   Transition history is specified as AC-13; result versions are still later.
 - Retry when the Worker fails to produce a result (provider error, timeout).
+  Recording a failure and staying ready to retry is specified as AC-14; a
+  retry cap is still later.
 - Several collaborators seeing updates in real time.
 - Human can send a task back for another revision instead of only approve / reject.
 
@@ -129,6 +131,19 @@ rounds. The design, API and test layout are in
   example, after `START_GENERATION` and `SUBMIT_RESULT` the history holds
   `pending → generating` and then `generating → in_review`. When a transition
   fails, then `history` is unchanged. Entries carry no timestamps.
+
+**Round 5 — P1: Worker failure and retry (HW5)**
+
+- **AC-14** Given a newly created workflow, then `workerFailures` is 0 and
+  `lastWorkerError` is null. Given a workflow in `generating` or `revising`,
+  when the Worker reports a failure (`WORKER_FAIL` with an `error` message),
+  then the workflow stays in the same state so the Worker can retry,
+  `workerFailures` increases by 1 and the message is stored as
+  `lastWorkerError`; a later `SUBMIT_RESULT` works as before. When the
+  message is empty or whitespace-only, then the transition fails with a
+  validation error; when `WORKER_FAIL` is sent in any other state, then it
+  fails with an invalid-transition error. In both cases the workflow is
+  unchanged. There is no retry cap yet.
 
 ### 4.4 Resolved questions
 
