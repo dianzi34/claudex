@@ -23,5 +23,7 @@ export function createWorkflow(input: CreateWorkflowInput): Workflow {
     reviewFeedback: Object.freeze([]),
     rejectionReason: null,
     history: Object.freeze([]),
+    workerFailures: 0,
+    lastWorkerError: null,
   });
 }
