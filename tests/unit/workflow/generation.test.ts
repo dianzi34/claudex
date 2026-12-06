@@ -16,7 +16,14 @@ describe("AC-03 start generation", () => {
 
     const next = transition(workflow, { type: "START_GENERATION" });
 
-    expect(next).toEqual({ ...workflow, state: "generating" });
+    expect(next).toEqual({
+      ...workflow,
+      state: "generating",
+      history: [
+        ...workflow.history,
+        { from: "pending", to: "generating", eventType: "START_GENERATION" },
+      ],
+    });
     expect(next.revisionRound).toBe(0);
     expect(next.maxRevisions).toBe(5);
   });
@@ -83,6 +90,10 @@ describe("AC-04 worker submits the first result", () => {
       ...workflow,
       state: "in_review",
       latestResult: result,
+      history: [
+        ...workflow.history,
+        { from: "generating", to: "in_review", eventType: "SUBMIT_RESULT" },
+      ],
     });
     expect(next.revisionRound).toBe(0);
     expect(next.maxRevisions).toBe(5);

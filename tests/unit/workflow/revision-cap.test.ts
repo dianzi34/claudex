@@ -87,6 +87,10 @@ describe("AC-09 reviewer rejects at the revision cap", () => {
       state: "awaiting_human",
       reachedCap: true,
       reviewFeedback: [...workflow.reviewFeedback, "Feedback 4"],
+      history: [
+        ...workflow.history,
+        { from: "in_review", to: "awaiting_human", eventType: "REVIEW_REJECT" },
+      ],
     });
     expect(next.latestResult).toBe("Revision 3");
     expect(next.maxRevisions).toBe(3);
@@ -165,7 +169,14 @@ describe("AC-08 owner approves after a cap hit", () => {
 
     const next = transition(capped, { type: "OWNER_APPROVE" });
 
-    expect(next).toEqual({ ...capped, state: "completed" });
+    expect(next).toEqual({
+      ...capped,
+      state: "completed",
+      history: [
+        ...capped.history,
+        { from: "awaiting_human", to: "completed", eventType: "OWNER_APPROVE" },
+      ],
+    });
     expect(next.reachedCap).toBe(true);
     expect(next.revisionRound).toBe(3);
     expect(next.reviewFeedback).toHaveLength(4);
