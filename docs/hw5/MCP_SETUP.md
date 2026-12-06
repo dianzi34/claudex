@@ -90,5 +90,21 @@ No token is ever committed.
 
 ## Demonstration
 
-待补 — the workflow run with the MCP server (read issue → open PR) and its
-evidence are added after the server is connected.
+Task: open the HW5 pull request from issue #23, using only the GitHub MCP
+server for GitHub (no `gh`, no browser). It ran in a Claude Code session
+started in the repo after the server was approved.
+
+| Step | How                                                                | Result                                                                                                                               |
+| ---- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 1    | MCP `issue_read` (method `get`, issue #23)                         | Claude read the 7-item checklist and compared it with the files on `chore/23-hw5-skill-mcp`                                          |
+| 2    | `git push -u origin chore/23-hw5-skill-mcp` (approved by the user) | branch published; the only step that used git                                                                                        |
+| 3    | MCP `create_pull_request`                                          | [PR #26](https://github.com/dianzi34/claudex/pull/26) into `main`, with the file list, secrets note, follow-ups and AI-usage section |
+| 4    | MCP `add_issue_comment`                                            | [comment on #23](https://github.com/dianzi34/claudex/issues/23#issuecomment-7450303884) linking the PR and what is still open        |
+
+What this showed: one prompt took the task from "read the issue" to "PR open
+and the issue updated", and Claude chose what to put in the PR from the
+issue's checklist and the files it found. Before MCP, the same flow needed the
+`gh` CLI installed and logged in on the machine, or manual work in the
+browser.
+
+Evidence (setup and the MCP tool calls) is in [evidence/](evidence/README.md).
