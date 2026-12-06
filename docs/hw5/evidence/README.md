@@ -34,15 +34,18 @@ Screenshots 02, 05 and 06 show the gaps that drove the v2 changes (see
 
 ## Part 2 — GitHub MCP
 
-### Setup (taken when the server was first added, 2026-12-04)
+### Setup
 
-The server definition in `.mcp.json` is the same one used for the demo.
+Screenshots 01–03 were taken when the server was first added (2026-12-04);
+04 was taken on 2026-12-05, after the demo. The server definition in
+`.mcp.json` is the same throughout.
 
-| File                                        | Shows                                                                                               |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| `p2-mcp-setup-01-list-pending-approval.png` | `claude mcp list`: `github` found in `.mcp.json`, pending approval                                  |
-| `p2-mcp-setup-02-approve-server-prompt.png` | "New MCP server found in this project: github", approved with "Use this MCP server"                 |
-| `p2-mcp-setup-03-list-connected.png`        | `claude mcp list` after approval: `github: https://api.githubcopilot.com/mcp/ (HTTP) - ✓ Connected` |
+| File                                             | Shows                                                                                               |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `p2-mcp-setup-01-list-pending-approval.png`      | `claude mcp list`: `github` found in `.mcp.json`, pending approval                                  |
+| `p2-mcp-setup-02-approve-server-prompt.png`      | "New MCP server found in this project: github", approved with "Use this MCP server"                 |
+| `p2-mcp-setup-03-list-connected.png`             | `claude mcp list` after approval: `github: https://api.githubcopilot.com/mcp/ (HTTP) - ✓ Connected` |
+| `p2-mcp-setup-04-list-connected-during-redo.png` | `claude mcp list` on 2026-12-05: `github` still `✓ Connected` with the current token                |
 
 ### Demonstration (PR #26)
 
