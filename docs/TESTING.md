@@ -1,7 +1,7 @@
 # ClaudeX — Testing Strategy
 
 Applies to all domain code, starting with the workflow state machine
-(`src/domain/workflow/`, PRD §4). Acceptance criteria (AC-01 … AC-12) are
+(`src/domain/workflow/`, PRD §4). Acceptance criteria (AC-01 … AC-13) are
 defined in `docs/PRD.md` §4.3.
 
 ## 1. TDD cycle
@@ -45,8 +45,8 @@ No AI attribution trailers in commits (see `CLAUDE.md`).
   per source file. Each file covers one group of ACs from a single TDD round.
   For the workflow (plan §6) the files are `create-workflow.test.ts`,
   `generation.test.ts`, `review.test.ts`, `owner-approval.test.ts`,
-  `revision-cap.test.ts`, `owner-rejection.test.ts` and
-  `invalid-transitions.test.ts`.
+  `revision-cap.test.ts`, `owner-rejection.test.ts`,
+  `invalid-transitions.test.ts` and `transition-history.test.ts`.
 - Shared helpers (`validInput()`, `workflowIn(state, opts)`) live in
   `tests/unit/workflow/fixtures.ts`. It isn't a `*.test.ts` file, so Vitest
   doesn't run it as a test.
@@ -68,13 +68,18 @@ describe("AC-06 reviewer rejects below the cap", () => {
 ## 4. What to assert
 
 - **Behaviour, not implementation.** Assert on the returned workflow value
-  (state, `revisionRound`, latest result, feedback) or on the error — never
-  on private helpers or the shape of the transition table.
+  (state, `revisionRound`, latest result, feedback, `history`) or on the
+  error — never on private helpers or the shape of the transition table.
 - **Edge cases from the AC.** Boundaries are explicit tests, e.g.
   `revisionRound` one below vs. equal to `maxRevisions` (AC-06 / AC-09);
   cap values `0`, negative and fractional (AC-02); empty and whitespace-only
   feedback (AC-12); every event in `completed` and `rejected` (AC-11 — use
-  `it.each` over state × event).
+  `it.each` over state × event); `history` unchanged after a failed
+  transition (AC-13).
+- **Whole-value assertions.** A test that checks `toEqual({ ...workflow, … })`
+  must list every field the transition changes, including the `history`
+  entry it appends. When a new AC adds a field, update those tests in the
+  new AC's red commit, never in a green commit.
 - **Errors.** Errors are thrown as typed errors (`InvalidTransitionError` /
   `ValidationError`, see plan §3). Assert the error class, for example
   `toThrow(InvalidTransitionError)`, not just "it failed".

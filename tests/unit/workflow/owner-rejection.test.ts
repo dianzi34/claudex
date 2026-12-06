@@ -49,6 +49,10 @@ describe("AC-10 owner rejects the workflow with a reason", () => {
       ...workflow,
       state: "rejected",
       rejectionReason: "Not what I asked for",
+      history: [
+        ...workflow.history,
+        { from: "awaiting_human", to: "rejected", eventType: "OWNER_REJECT" },
+      ],
     });
     expect(next.maxRevisions).toBe(5);
     expect(next.revisionRound).toBe(0);
@@ -69,6 +73,10 @@ describe("AC-10 owner rejects the workflow with a reason", () => {
       ...capped,
       state: "rejected",
       rejectionReason: "Still wrong after the last revision",
+      history: [
+        ...capped.history,
+        { from: "awaiting_human", to: "rejected", eventType: "OWNER_REJECT" },
+      ],
     });
     expect(next.reachedCap).toBe(true);
     expect(next.revisionRound).toBe(1);

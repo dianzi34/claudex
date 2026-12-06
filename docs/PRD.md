@@ -36,6 +36,7 @@ never has to watch agents argue forever.
 ### P1 (later)
 
 - Full per-task history of every transition and every result version.
+  Transition history is specified as AC-13; result versions are still later.
 - Retry when the Worker fails to produce a result (provider error, timeout).
 - Several collaborators seeing updates in real time.
 - Human can send a task back for another revision instead of only approve / reject.
@@ -119,6 +120,15 @@ rounds. The design, API and test layout are in
   empty or whitespace-only feedback, or given a workflow in `awaiting_human`,
   when the Owner rejects with an empty or whitespace-only reason, then the
   transition fails with a validation error and the workflow is unchanged.
+
+**Round 4 — P1: transition history (HW5)**
+
+- **AC-13** Given a newly created workflow, then its `history` is empty.
+  Given any workflow, when an allowed transition succeeds, then one entry
+  `{ from, to, eventType }` is appended to `history` (oldest first); for
+  example, after `START_GENERATION` and `SUBMIT_RESULT` the history holds
+  `pending → generating` and then `generating → in_review`. When a transition
+  fails, then `history` is unchanged. Entries carry no timestamps.
 
 ### 4.4 Resolved questions
 

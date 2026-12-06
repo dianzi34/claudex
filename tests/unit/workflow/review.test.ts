@@ -24,7 +24,18 @@ describe("AC-05 reviewer approves the result", () => {
 
     const next = transition(workflow, { type: "REVIEW_APPROVE" });
 
-    expect(next).toEqual({ ...workflow, state: "awaiting_human" });
+    expect(next).toEqual({
+      ...workflow,
+      state: "awaiting_human",
+      history: [
+        ...workflow.history,
+        {
+          from: "in_review",
+          to: "awaiting_human",
+          eventType: "REVIEW_APPROVE",
+        },
+      ],
+    });
     expect(next.revisionRound).toBe(0);
     expect(next.reviewFeedback).toEqual([]);
     expect(next.latestResult).toBe(workflow.latestResult);
@@ -114,6 +125,10 @@ describe("AC-07 worker submits a revised result", () => {
       ...workflow,
       state: "in_review",
       latestResult: revised,
+      history: [
+        ...workflow.history,
+        { from: "revising", to: "in_review", eventType: "SUBMIT_RESULT" },
+      ],
     });
     expect(next.reachedCap).toBe(false);
     expect(next.maxRevisions).toBe(5);
@@ -198,6 +213,10 @@ describe("AC-06 reviewer rejects below the cap", () => {
       state: "revising",
       revisionRound: 1,
       reviewFeedback: [feedback],
+      history: [
+        ...workflow.history,
+        { from: "in_review", to: "revising", eventType: "REVIEW_REJECT" },
+      ],
     });
     expect(next.reachedCap).toBe(false);
     expect(next.maxRevisions).toBe(5);

@@ -25,7 +25,14 @@ describe("AC-08 owner approves the workflow", () => {
 
     const next = transition(workflow, { type: "OWNER_APPROVE" });
 
-    expect(next).toEqual({ ...workflow, state: "completed" });
+    expect(next).toEqual({
+      ...workflow,
+      state: "completed",
+      history: [
+        ...workflow.history,
+        { from: "awaiting_human", to: "completed", eventType: "OWNER_APPROVE" },
+      ],
+    });
     expect(next.maxRevisions).toBe(5);
     expect(next.revisionRound).toBe(0);
     expect(next.latestResult).toBe("First draft");
