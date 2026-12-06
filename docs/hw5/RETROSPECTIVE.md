@@ -86,15 +86,11 @@ What we learned setting it up:
   `Authorization` header with the token expanded, which put a token into a
   session log during setup. We revoked that token, issued a new one, and added
   a warning to the setup guide.
-- **Login and commit identity are separate.** Being logged in to GitHub as one
-  account does not decide who a commit is attributed to; git takes the author
-  from its own `user.name` / `user.email`. We now set the commit identity per
-  repository before the first commit.
 
 ## 3. What would we build next?
 
 - **Hooks.** A `PreToolUse` hook on `git commit` that blocks
-  `Co-Authored-By` trailers and checks the commit identity, plus a check that a
+  `Co-Authored-By` trailers, plus a check that a
   `test(...)` red commit only touches `tests/` and a `feat(...)` green commit
   only touches `src/`. Today the skill asks for this; a hook would enforce it.
 - **A reviewer sub-agent.** ClaudeX itself is a Worker → Reviewer loop, so a
