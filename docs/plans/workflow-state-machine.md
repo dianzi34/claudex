@@ -1,8 +1,9 @@
 # Workflow State Machine — Plan
 
-Status: final for HW4. It is based on `docs/PRD.md` §4 (AC-01..AC-12) and
-`docs/plans/workflow-state-machine-explore.md`. The implementation is done in
-the TDD stage, using the rounds in §5.
+Status: final for HW4, extended for HW5. It is based on `docs/PRD.md` §4
+(AC-01..AC-13) and `docs/plans/workflow-state-machine-explore.md`. The
+implementation is done in the TDD stage, using the rounds in §5. Round 4
+(AC-13, transition history) was added for HW5.
 
 ## Context
 
@@ -39,6 +40,11 @@ no events.
 
 Any (state, event) pair that isn't in the table throws
 `InvalidTransitionError`.
+
+**History (AC-13):** every row above, once it succeeds, also appends
+`{ from, to, eventType }` to `history`. This is done once in `apply`, after
+the handler returns, not in each handler. A transition that throws never
+reaches that step, so `history` is unchanged.
 
 "Blank" means `text.trim() === ""`. Text is stored exactly as given, without
 trimming. The Worker's `result` is not checked for blanks.
@@ -124,6 +130,13 @@ export interface Workflow {
   readonly latestResult: string | null;
   readonly reviewFeedback: readonly string[]; // oldest first; the last item is the latest
   readonly rejectionReason: string | null;
+  readonly history: readonly TransitionRecord[]; // oldest first (AC-13)
+}
+
+export interface TransitionRecord {
+  readonly from: WorkflowState;
+  readonly to: WorkflowState;
+  readonly eventType: WorkflowEventType;
 }
 
 export interface CreateWorkflowInput {
@@ -142,9 +155,9 @@ export { WorkflowError, InvalidTransitionError, ValidationError };
 Event names follow the actor who sends them: Worker → `SUBMIT_RESULT`,
 Reviewer → `REVIEW_*`, Owner → `OWNER_*`. `START_GENERATION` comes from the
 system. Every returned workflow is frozen with `Object.freeze`, and so are its
-arrays.
+arrays and the history entries.
 
-## 5. Acceptance criteria in 3 TDD rounds
+## 5. Acceptance criteria in TDD rounds
 
 Each round has three steps: write the failing tests (red), write the minimum
 code to pass them (green), then refactor while the tests stay green.
@@ -195,6 +208,19 @@ code to pass them (green), then refactor while the tests stay green.
 - Immutability: a successful transition returns a new object, the input still
   deep-equals its snapshot, and the returned value is frozen.
 
+**R4 (HW5, P1): transition history**
+
+- AC-13: `createWorkflow` gives `history` []. Each successful transition
+  appends exactly one `{ from, to, eventType }` entry, oldest first; after
+  `START_GENERATION` and `SUBMIT_RESULT` it holds `pending → generating` then
+  `generating → in_review`. A refused event (`InvalidTransitionError`) or a
+  blank payload (`ValidationError`) leaves `history` unchanged. Entries have
+  exactly those three keys, no timestamps, and the array and entries are
+  frozen.
+- The earlier "leaves every other field unchanged" tests (AC-03..AC-10)
+  compare the whole workflow, so in R4 they also expect the new history
+  entry. That change went into the AC-13 red commit.
+
 ## 6. File layout and naming
 
 ```
@@ -215,6 +241,7 @@ tests/unit/workflow/
   revision-cap.test.ts         R3  AC-09
   owner-rejection.test.ts      R3  AC-10
   invalid-transitions.test.ts  R3  AC-11, AC-12, immutability
+  transition-history.test.ts   R4  AC-13
 ```
 
 Each test file belongs to exactly one TDD round, because R2 and R3 are done by
@@ -238,6 +265,7 @@ makes `vitest run -t AC-09` work.
 | Feedback storage               | `reviewFeedback: readonly string[]`; the result keeps only the latest (AC-07)                                      |
 | Immutability                   | `readonly` types and `Object.freeze` on returned values; tests use deep-equal snapshots                            |
 | `id` and timestamps            | Not now: no AC needs them; infra can add them later without breaking changes                                       |
+| Transition history             | `history: readonly TransitionRecord[]`, appended in `apply` after a successful handler; no timestamps (AC-13)      |
 | Coverage target                | 100% of lines and branches in `src/domain/workflow/`, checked with `npm run test:coverage`; not enforced in config |
 | Smoke test                     | Deleted in R1                                                                                                      |
 
@@ -251,4 +279,5 @@ later as a new AC.
 - After each round:
   - `npm test`, `npm run typecheck` and `npm run lint` are green.
   - Grep for `from "(next|react|node:)` in `src/domain/` returns nothing.
-- After R3: `npm run test:coverage` shows 100% for `src/domain/workflow/`.
+- After R3 and R4: `npm run test:coverage` shows 100% for
+  `src/domain/workflow/`.
