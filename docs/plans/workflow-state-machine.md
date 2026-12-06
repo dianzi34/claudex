@@ -1,9 +1,10 @@
 # Workflow State Machine — Plan
 
 Status: final for HW4, extended for HW5. It is based on `docs/PRD.md` §4
-(AC-01..AC-13) and `docs/plans/workflow-state-machine-explore.md`. The
+(AC-01..AC-14) and `docs/plans/workflow-state-machine-explore.md`. The
 implementation is done in the TDD stage, using the rounds in §5. Round 4
-(AC-13, transition history) was added for HW5.
+(AC-13, transition history) and Round 5 (AC-14, Worker failure and retry)
+were added for HW5.
 
 ## Context
 
@@ -37,6 +38,8 @@ no events.
 | `REVIEW_REJECT`    | `in_review`      | `awaiting_human` | `feedback` is not blank and `revisionRound === maxRevisions` | `reachedCap = true`, feedback appended, round unchanged |
 | `OWNER_APPROVE`    | `awaiting_human` | `completed`      | —                                                            | —                                                       |
 | `OWNER_REJECT`     | `awaiting_human` | `rejected`       | `reason` is not blank                                        | `rejectionReason = reason`                              |
+| `WORKER_FAIL`      | `generating`     | `generating`     | `error` is not blank                                         | `workerFailures + 1`, `lastWorkerError = error`         |
+| `WORKER_FAIL`      | `revising`       | `revising`       | `error` is not blank                                         | `workerFailures + 1`, `lastWorkerError = error`         |
 
 Any (state, event) pair that isn't in the table throws
 `InvalidTransitionError`.
@@ -117,7 +120,8 @@ export type WorkflowEvent =
   | { readonly type: "REVIEW_APPROVE" }
   | { readonly type: "REVIEW_REJECT"; readonly feedback: string }
   | { readonly type: "OWNER_APPROVE" }
-  | { readonly type: "OWNER_REJECT"; readonly reason: string };
+  | { readonly type: "OWNER_REJECT"; readonly reason: string }
+  | { readonly type: "WORKER_FAIL"; readonly error: string }; // AC-14
 export type WorkflowEventType = WorkflowEvent["type"];
 
 export interface Workflow {
@@ -131,6 +135,8 @@ export interface Workflow {
   readonly reviewFeedback: readonly string[]; // oldest first; the last item is the latest
   readonly rejectionReason: string | null;
   readonly history: readonly TransitionRecord[]; // oldest first (AC-13)
+  readonly workerFailures: number; // WORKER_FAIL count (AC-14)
+  readonly lastWorkerError: string | null; // latest WORKER_FAIL message
 }
 
 export interface TransitionRecord {
@@ -221,6 +227,21 @@ code to pass them (green), then refactor while the tests stay green.
   compare the whole workflow, so in R4 they also expect the new history
   entry. That change went into the AC-13 red commit.
 
+**R5 (HW5, P1): Worker failure and retry**
+
+- AC-14: `createWorkflow` gives `workerFailures` 0 and `lastWorkerError`
+  null. `generating` or `revising` + `WORKER_FAIL` stays in the same state,
+  adds 1 to `workerFailures` and stores `error` as `lastWorkerError` (as given,
+  not trimmed). A later `SUBMIT_RESULT` works as before and leaves both fields
+  alone. A blank `error` throws `ValidationError` (`field: "error"`);
+  `WORKER_FAIL` in any other state throws `InvalidTransitionError`; both leave
+  the workflow unchanged. No retry cap yet.
+- The successful `WORKER_FAIL` is a self-transition, so by AC-13 it appends
+  `{ from: s, to: s, eventType: "WORKER_FAIL" }` to `history`.
+- The AC-11 table in `invalid-transitions.test.ts` is typed over every event
+  type, so the AC-14 red commit added `WORKER_FAIL` to it (49 pairs, 9
+  allowed, 40 refused).
+
 ## 6. File layout and naming
 
 ```
@@ -242,6 +263,7 @@ tests/unit/workflow/
   owner-rejection.test.ts      R3  AC-10
   invalid-transitions.test.ts  R3  AC-11, AC-12, immutability
   transition-history.test.ts   R4  AC-13
+  worker-failure.test.ts       R5  AC-14
 ```
 
 Each test file belongs to exactly one TDD round, because R2 and R3 are done by
@@ -266,6 +288,7 @@ makes `vitest run -t AC-09` work.
 | Immutability                   | `readonly` types and `Object.freeze` on returned values; tests use deep-equal snapshots                            |
 | `id` and timestamps            | Not now: no AC needs them; infra can add them later without breaking changes                                       |
 | Transition history             | `history: readonly TransitionRecord[]`, appended in `apply` after a successful handler; no timestamps (AC-13)      |
+| Worker failure                 | `WORKER_FAIL` is a self-transition in `generating`/`revising`; counted, last message kept, recorded in `history`   |
 | Coverage target                | 100% of lines and branches in `src/domain/workflow/`, checked with `npm run test:coverage`; not enforced in config |
 | Smoke test                     | Deleted in R1                                                                                                      |
 
@@ -279,5 +302,5 @@ later as a new AC.
 - After each round:
   - `npm test`, `npm run typecheck` and `npm run lint` are green.
   - Grep for `from "(next|react|node:)` in `src/domain/` returns nothing.
-- After R3 and R4: `npm run test:coverage` shows 100% for
+- After R3, R4 and R5: `npm run test:coverage` shows 100% for
   `src/domain/workflow/`.

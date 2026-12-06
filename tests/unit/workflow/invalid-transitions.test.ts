@@ -30,10 +30,11 @@ const EVENTS: Readonly<Record<WorkflowEventType, WorkflowEvent>> = {
   REVIEW_REJECT: { type: "REVIEW_REJECT", feedback: "Some feedback" },
   OWNER_APPROVE: { type: "OWNER_APPROVE" },
   OWNER_REJECT: { type: "OWNER_REJECT", reason: "Some reason" },
+  WORKER_FAIL: { type: "WORKER_FAIL", error: "Some error" },
 };
 const EVENT_TYPES = Object.keys(EVENTS) as WorkflowEventType[];
 
-/** The 7 distinct (state, event) pairs allowed by plan §1. */
+/** The 9 distinct (state, event) pairs allowed by plan §1. */
 const ALLOWED: ReadonlyArray<readonly [WorkflowState, WorkflowEventType]> = [
   ["pending", "START_GENERATION"],
   ["generating", "SUBMIT_RESULT"],
@@ -42,6 +43,8 @@ const ALLOWED: ReadonlyArray<readonly [WorkflowState, WorkflowEventType]> = [
   ["in_review", "REVIEW_REJECT"],
   ["awaiting_human", "OWNER_APPROVE"],
   ["awaiting_human", "OWNER_REJECT"],
+  ["generating", "WORKER_FAIL"],
+  ["revising", "WORKER_FAIL"],
 ];
 const isAllowed = (state: WorkflowState, eventType: WorkflowEventType) =>
   ALLOWED.some(([s, e]) => s === state && e === eventType);
@@ -63,9 +66,9 @@ function thrownBy(fn: () => unknown): unknown {
 }
 
 describe("AC-11 events not allowed in a state are refused", () => {
-  it("AC-11 covers 35 disallowed (state, event) pairs", () => {
-    expect(STATES.length * EVENT_TYPES.length).toBe(42);
-    expect(NOT_ALLOWED).toHaveLength(35);
+  it("AC-11 covers 40 disallowed (state, event) pairs", () => {
+    expect(STATES.length * EVENT_TYPES.length).toBe(49);
+    expect(NOT_ALLOWED).toHaveLength(40);
   });
 
   it.each(NOT_ALLOWED)(
