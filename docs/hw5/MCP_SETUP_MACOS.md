@@ -116,10 +116,18 @@ for the same steps, for comparison.
 
 ## Evidence
 
-- `claude mcp list` showing `github … ✔ Connected`
-- `/mcp` in the first session showing `✘ github` (the restart problem above)
-- `/mcp` after the restart showing `✔ github  47 tools`
-- The v2 draft for #28, and the session export with `Called github 5 times` and
-  `called github` for the post (local paths redacted)
-- 待补: screenshot of the `claude mcp add` command; screenshot of the posted
-  comment on GitHub
+All in [evidence/bo/](evidence/bo/README.md), with local paths redacted:
+
+- `mcp-1-list-connected.png`: `claude mcp list` showing `github … ✔ Connected`
+- `mcp-2-first-session-failed.png`: `/mcp` in the first session showing
+  `✘ github` (the restart problem above)
+- `mcp-3-mcp-dialog-47-tools.png`: `/mcp` after the restart showing
+  `✔ github  47 tools`
+- `skill-v2-1-draft.png`, `skill-v2-2-posted-comment-top.jpg`,
+  `skill-v2-3-posted-comment-signoff.jpg`: the #28 draft and the posted
+  comment
+- `hw5-skill-v2-pr28.txt`: the session export, with `Called github 5 times`
+  for reading and `called github` for the post
+
+Not captured: the terminal at the moment `claude mcp add` was run. The
+resulting config entry is shown in §2.
