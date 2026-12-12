@@ -184,14 +184,14 @@ Reflection skeleton (≈500 words each, specific to Claude Code): what I built �
 
 ## 7. Rubric Self-Check (200 pts)
 
-| Category             | Pts | Where the evidence is | Self-assessed gaps |
-| -------------------- | --- | --------------------- | ------------------ |
-| Application Quality  | 40  | §3, §4.1              |                    |
-| Claude Code Mastery  | 55  | §4.2.1–4.2.7          |                    |
-| Testing & TDD        | 30  | §4.2.8                |                    |
-| CI/CD & Production   | 35  | §4.2.9, §4.2.10       |                    |
-| Pair Process         | 25  | §5                    |                    |
-| Documentation & Demo | 15  | §6                    |                    |
+| Category             | Pts | Where the evidence is         | Self-assessed gaps |
+| -------------------- | --- | ----------------------------- | ------------------ |
+| Application Quality  | 40  | Section 3, Section 4.1        |                    |
+| Claude Code Mastery  | 55  | Sections 4.2.1–4.2.7          |                    |
+| Testing & TDD        | 30  | Section 4.2.8                 |                    |
+| CI/CD & Production   | 35  | Section 4.2.9, Section 4.2.10 |                    |
+| Pair Process         | 25  | Section 5                     |                    |
+| Documentation & Demo | 15  | Section 6                     |                    |
 
 ## 8. Bonus (optional, up to 10)
 
