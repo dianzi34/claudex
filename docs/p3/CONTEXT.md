@@ -260,7 +260,7 @@ commits and PR reviews, so both partners need real commits and reviews.
 - One issue → one branch → one PR; never push directly to `main`.
 - Red commit (tests only) before green commit (implementation); never rewrite
   history to fake red → green.
-- Evidence (logs, standups, screenshots) must be real; mark gaps as "待补".
+- Evidence (logs, standups, screenshots) must be real; mark gaps as "TBD".
   Redact keys and local paths.
 - Force-push, history rewrites and deploys need both teammates' confirmation.
 - No secrets in code or `NEXT_PUBLIC_` vars; `.env.local` is never committed.
