@@ -65,6 +65,7 @@ tests). The AI is a replaceable module. By default the app runs in demo mode
 with prepared responses, so the full loop works without an API key. A team can
 add its own API keys to use the real models.
 Roles:
+
 - Owner: creates tasks, chooses how the agents work together, and makes the
   final decision.
 - Collaborator: follows a task, comments and suggests checklist items, but
@@ -73,6 +74,7 @@ Roles:
   keys and the usage limit.
 
 **Proposed user stories**
+
 1. As an owner, I want to create a task with a description, a checklist and a
    limit on revision rounds, so that the agents know exactly what "done" means.
 2. As an owner, I want to choose which agent writes and which reviews, or let
@@ -156,7 +158,7 @@ items fail most often.
   HW4"; those lines need updating for P3.
 - `src/domain/workflow/`: a pure, immutable TypeScript state machine.
   States: `pending → generating → in_review → revising → awaiting_human →
-  completed | rejected`. Events: `START_GENERATION`, `SUBMIT_RESULT`,
+completed | rejected`. Events: `START_GENERATION`, `SUBMIT_RESULT`,
   `REVIEW_APPROVE`, `REVIEW_REJECT`, `OWNER_APPROVE`, `OWNER_REJECT`,
   `WORKER_FAIL`. Typed errors `InvalidTransitionError` and `ValidationError`.
   Fields include `revisionRound`, `maxRevisions` (default 3), `reachedCap`,
@@ -197,10 +199,12 @@ items fail most often.
 Status: [x] done before P3, [ ] still to do.
 
 Application
+
 - [ ] Deployed on Vercel with a public URL; real problem; 2+ roles (3 planned)
 - [ ] Next.js full stack + PostgreSQL + auth (Auth.js)
 
 CLAUDE.md & memory
+
 - [x] CLAUDE.md with @imports
 - [ ] Evolution visible in git history during P3; auto-memory usage evidence
 - [ ] Conventions, architecture decisions, testing strategy kept current
@@ -208,6 +212,7 @@ CLAUDE.md & memory
 Skills (min 2) — [x] two skills, [x] one iterated v1 → v2, [ ] team usage evidence in P3
 
 Hooks (min 2) in `.claude/settings.json`
+
 - [ ] at least one PreToolUse or PostToolUse hook
 - [ ] at least one quality-enforcement hook (e.g. Stop hook that runs tests)
 
@@ -218,20 +223,24 @@ Agents (min 1) — [ ] sub-agent in `.claude/agents/` with evidence
 Parallel development — [ ] worktrees, 2+ features in parallel visible in branches
 
 Writer/Reviewer + C.L.E.A.R.
+
 - [ ] 2+ PRs where one agent writes and another reviews
 - [ ] C.L.E.A.R. in PR comments; AI disclosure (% AI, tool, human review) in PRs
 
 TDD
+
 - [x] state machine (counts as one feature)
 - [ ] red → green for at least 2 more P3 features
 - [ ] unit + integration tests, 1+ Playwright E2E, 70%+ coverage
 
 CI/CD (GitHub Actions), all green
+
 - [ ] lint (ESLint + Prettier), typecheck, unit/integration tests, E2E,
       npm audit, AI PR review (claude-code-action or `claude -p`),
       Vercel preview deploy, production deploy on merge to main
 
 Security (min 4 gates)
+
 - [ ] Gitleaks (or similar) pre-commit secrets detection
 - [ ] npm audit in CI
 - [ ] SAST tool or security sub-agent
@@ -239,11 +248,13 @@ Security (min 4 gates)
 - [ ] OWASP Top 10 awareness in CLAUDE.md
 
 Pair process
+
 - [ ] 2+ sprints, each with planning + retrospective
 - [ ] GitHub issues with testable acceptance criteria; branch per issue; PR reviews
 - [ ] 3+ async standups per sprint per partner (real, not filled in)
 
 Deliverables
+
 - [ ] README with a Mermaid architecture diagram (README is still create-next-app boilerplate)
 - [ ] Blog post (Medium / dev.to), pair effort
 - [ ] 5–10 min video (app + Claude Code workflow)
