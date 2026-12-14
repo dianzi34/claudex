@@ -52,6 +52,7 @@ export function authorize(
   action: Action,
   target: Target,
 ): boolean {
+  if (actor.teamId !== target.teamId) return false;
   if (TASK_OWNER_ACTIONS.has(action)) {
     return target.ownerId !== undefined && target.ownerId === actor.userId;
   }
