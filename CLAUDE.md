@@ -60,6 +60,10 @@ Strict TDD, one acceptance criterion per red → green → refactor cycle; the f
 
 @docs/TESTING.md
 
+A change is done only when it meets the Definition of Done, including its security acceptance criteria (Gitleaks pre-commit check; setup in `docs/SECURITY_SETUP.md`):
+
+@docs/DEFINITION_OF_DONE.md
+
 ## Do's and don'ts
 
 - Do keep each change scoped to one issue/AC; update the PRD/ARCHITECTURE/TESTING docs when a decision changes, rather than restating it here.
