@@ -1,6 +1,6 @@
 # Sprint 1 — Planning
 
-Written: 2026-12-13 (evening) by Xinyu Li. Reviewed by: Bo Pang (TBD).
+Written: 2026-12-13 (evening) by Xinyu Li. Reviewed by: Bo Pang (agreed to the new dates on 12/13).
 
 ## Dates
 
@@ -10,8 +10,7 @@ PLAN Section 0 had Sprint 1 as 12/11–12/13. Planning, machine setup and
 issue creation took 12/11–12/12 and no standups were written in those days,
 so we start Sprint 1 on 12/13 instead of back-filling. To reach 3 standups
 per partner per sprint in 2 days, each of us posts an async standup in the
-morning and in the evening (`docs/p3/process/standups/`). Pending Bo's
-agreement in PR #31.
+morning and in the evening (`docs/p3/process/standups/`). Bo agreed.
 
 ## Sprint goal
 

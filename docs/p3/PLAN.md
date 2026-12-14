@@ -5,7 +5,7 @@
 
 ## 0. Constraints to face first
 
-- **Only 5 days left**: 12/11 (today) → 12/16. Sprint 1 = 12/11–12/13, Sprint 2 = 12/14–12/16. Each sprint is 3 days, so one standup per person per day meets the minimum of 3. The blog post, video and reflections can't wait until the last day: **write them in parallel starting on the first day of Sprint 2**.
+- **Sprints (updated 12/13, agreed with Bo)**: 12/11–12/12 were planning and setup (no sprint). Sprint 1 = 12/13–12/14, Sprint 2 = 12/15–12/16 (due). Each partner posts two async standups a day (morning, evening), so each sprint has at least 3 per partner. The blog post, video and reflections can't wait until the last day: **write them in parallel starting on the first day of Sprint 2**.
 - **No SDK/API tokens**: the app defaults to **demo mode** (prepared responses); the real Anthropic/OpenAI providers are enabled only when a user brings their own key. So CI and E2E always run in demo mode, at zero cost and with deterministic results. **We don't go for the Agent SDK bonus**; the Agents requirement is met with sub-agents in `.claude/agents/`.
 - **AI calls run in Vercel serverless functions**: one request runs one round only (one writer call or one reviewer call), to avoid timeouts.
 - **Commit rules** (already in CLAUDE.md): the human is the author, no `Co-Authored-By`, AI usage goes in the PR description; red commits touch only `tests/`, green commits touch only `src/`; evidence must be real, and anything missing is marked "TBD".
@@ -32,7 +32,7 @@ After this, the two of us work together only through interfaces:
 - `src/infra/container.ts`: the single switch point from fakes to real implementations.
 - Small fixes on the side (same PR or right after): `.gitattributes` (`* text=auto eol=lf`); remove the outdated "HW4 / don't build UI·DB·AI" lines from CLAUDE.md (**the first CLAUDE.md evolution commit**); branch protection on `main` (1 review required).
 
-**Only sync point**: on the evening of 12/13, at the end of Sprint 1, Xinyu switches the container to Bo's Prisma implementation. Everything else is async PR cross-review.
+**Only sync point**: on the evening of 12/14, at the end of Sprint 1, Xinyu switches the container to Bo's Prisma implementation. Everything else is async PR cross-review.
 
 ## 3. Work split
 
@@ -76,14 +76,13 @@ After this, the two of us work together only through interfaces:
 
 ## 4. Timeline
 
-| Date                | Xinyu                                                                                                                                             | Bo                                                                                                                                                                      |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **12/11 Fri**       | Draft and open the Day-0 contract PR; create issues (Section 5); PR template (C.L.E.A.R. + AI disclosure); set up Neon/Vercel/secrets (Section 8) | Review and merge the contract PR; **before it merges, do the work that doesn't depend on it**: `role-rotation` (pure domain) and a first `ci.yml` (lint/typecheck/test) |
-| **12/12 Sat**       | `authorize` TDD; UI shell (fakes) + Vercel link                                                                                                   | Role rotation TDD + fast-check; Prisma schema                                                                                                                           |
-| **12/13 Sun**       | Hooks ①②; gitleaks; detail page; end of Sprint 1 (retro written by Bo)                                                                            | `PrismaTaskRepository`; Stop hook; switch the container                                                                                                                 |
-| **12/14 Mon**       | **S2 planning (written by Bo)**; Admin page; E2E + Playwright MCP                                                                                 | `runRound` + demo provider; security-reviewer agent; audit                                                                                                              |
-| **12/15 Tue**       | `deploy.yml` prod; README; record video; reflection                                                                                               | AI review job; raise coverage to ≥ 70%; publish blog post                                                                                                               |
-| **12/16 Wed (due)** | **S2 retro (written by Xinyu)**; check that all CI is green; fill in SUBMISSION.md; Showcase form                                                 | Same as Xinyu; reflection                                                                                                                                               |
+| Date                                 | Xinyu                                                                                                                                            | Bo                                                                                                                         |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| **12/11–12/12 (before the sprints)** | Plan (PR #31); issues #32–#50; new machine setup                                                                                                 | Read the plan                                                                                                              |
+| **12/13 Sun (S1)**                   | S1 planning; #32 Day-0 contract (PR #51); #39 PR template, hooks, Gitleaks, Definition of Done (PR #52)                                          | Review #31, #51, #52; start #43 role rotation TDD                                                                          |
+| **12/14 Mon (S1 end)**               | #34 `authorize` TDD ∥ #35 task list/create UI (two worktrees); #36 detail page; Neon/Vercel setup; switch the container to Prisma in the evening | #43 + fast-check; #44 Prisma repository; #46 CI (lint/typecheck/test); #47 Stop hook; **S1 retro (Bo)**                    |
+| **12/15 Tue (S2)**                   | #37 Admin page; #38 E2E; #40 Vercel preview + prod deploy; #42 README                                                                            | **S2 planning (Bo)**; #45 `runRound` + demo provider; #48 security-reviewer agent; #49 OWASP; AI review job; #50 blog post |
+| **12/16 Wed (due)**                  | **S2 retro (Xinyu)**; video; reflection; check all CI is green; fill in SUBMISSION.md; Showcase form                                             | Coverage ≥ 70% check; reflection; publish blog                                                                             |
 
 > No new features on 12/16; only checking and submitting.
 
