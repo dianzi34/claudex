@@ -114,7 +114,7 @@ flowchart LR
 | #`TODO` |                                  |                                    |                         | % AI · tool · human review | TBD    |
 | #`TODO` |                                  |                                    |                         |                            | TBD    |
 
-(Minimum 2 PRs. C.L.E.A.R. = Context, Logic, Edge cases, Architecture, Readability — use the exact wording of the course framework in the review.)
+(Minimum 2 PRs. C.L.E.A.R. = Context, Logic, Evidence, Architecture, Risk — course W11 slide "The C.L.E.A.R. Framework". Writer/Reviewer per W11: agent 1 writes, agent 2 (sub-agent or fresh session) reviews with C.L.E.A.R., agent 1 revises, a human signs off. AI Disclosure fields per W11 "PR Metadata for AI Code": % AI-generated, AI tool, human review, security check.)
 
 #### 4.2.8 Test-Driven Development (W11)
 
