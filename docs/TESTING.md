@@ -98,6 +98,9 @@ expect(() => transition(workflow, { type: "OWNER_APPROVE" })).toThrow(
 expect(workflow).toEqual(before);
 ```
 
+- **Properties.** An invariant that must hold for every input (AC-24:
+  the writer never reviews its own work) is checked with `fast-check`
+  (dev dependency) in the same `tests/unit/` folder, with bounded inputs.
 - **Determinism.** Domain tests use no timers, network, randomness or
   `Date.now()`; any time value is passed in as an argument.
 
