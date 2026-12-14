@@ -1,0 +1,169 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: 1 · Lint (ESLint + Prettier)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+
+  typecheck:
+    name: 2 · Typecheck (next typegen + tsc)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx next typegen
+      - run: npm run typecheck
+
+  test:
+    name: 3 · Unit + integration tests (coverage ≥ 70%)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # The job fails if any coverage metric drops below 70%.
+      - run: >-
+          npx vitest run --coverage
+          --coverage.reporter=text
+          --coverage.reporter=json-summary
+          --coverage.thresholds.lines=70
+          --coverage.thresholds.statements=70
+          --coverage.thresholds.functions=70
+          --coverage.thresholds.branches=70
+      - name: Coverage summary
+        if: always()
+        run: |
+          if [ -f coverage/coverage-summary.json ]; then
+            node -e '
+              const t = require("./coverage/coverage-summary.json").total;
+              const rows = ["lines", "statements", "functions", "branches"]
+                .map((k) => `| ${k} | ${t[k].pct}% |`).join("\n");
+              console.log(`### Coverage (threshold 70%)\n\n| metric | % |\n| --- | --- |\n${rows}`);
+            ' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+  build:
+    name: 4 · Build (next build, demo mode)
+    needs: [lint, typecheck, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+
+  e2e:
+    name: 5 · Playwright E2E (demo mode)
+    needs: [build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for a Playwright config
+        id: pw
+        run: |
+          if [ -f playwright.config.ts ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "Playwright E2E skipped: no playwright.config.ts in the repo yet." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.pw.outputs.present == 'true'
+        with:
+          node-version: 24
+          cache: npm
+      - if: steps.pw.outputs.present == 'true'
+        run: npm ci
+      - if: steps.pw.outputs.present == 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.pw.outputs.present == 'true'
+        run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure() && steps.pw.outputs.present == 'true'
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7
+
+  audit:
+    name: 6 · npm audit (high or critical fails)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm audit --audit-level=high
+
+  ai-review:
+    name: 7 · AI PR review (Claude Code)
+    if: github.event_name == 'pull_request'
+    needs: [lint, typecheck, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+    # `secrets` can't be read in `if:`, so map them into env first.
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+    steps:
+      - name: Skip notice (no key configured)
+        if: env.ANTHROPIC_API_KEY == '' && env.CLAUDE_CODE_OAUTH_TOKEN == ''
+        run: |
+          echo "AI review configured, not run: neither ANTHROPIC_API_KEY nor CLAUDE_CODE_OAUTH_TOKEN is set." | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/checkout@v4
+        if: env.ANTHROPIC_API_KEY != '' || env.CLAUDE_CODE_OAUTH_TOKEN != ''
+        with:
+          fetch-depth: 0
+      - uses: anthropics/claude-code-action@v1
+        if: env.ANTHROPIC_API_KEY != '' || env.CLAUDE_CODE_OAUTH_TOKEN != ''
+        with:
+          anthropic_api_key: ${{ env.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ env.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          claude_args: >-
+            --max-turns 15
+            --allowedTools "Read,Grep,Glob,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*)"
+          prompt: |
+            Review pull request #${{ github.event.pull_request.number }} in ${{ github.repository }}
+            with the C.L.E.A.R. framework (Context, Logic, Evidence,
+            Architecture, Risk), following CLAUDE.md and
+            docs/DEFINITION_OF_DONE.md. Check the security acceptance
+            criteria: no secrets, authorize() on every route, zod
+            validation, agent output only through the workflow state
+            machine. Post one summary comment on the PR. Do not push,
+            approve or merge.
