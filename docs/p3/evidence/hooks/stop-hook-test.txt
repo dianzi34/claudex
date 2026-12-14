@@ -1,0 +1,21 @@
+$ # 1) Stop hook on a clean tree (typecheck + 193 tests pass)
+exit code: 0  (no output = Claude may stop)
+
+$ # 2) a failing test is added (tests/unit/zz-broken.test.ts), Claude tries to stop
+decision: block
+reason (first line): Stop hook: tests failed. Fix them before finishing, or, if this is an intentional TDD red step and the only failures are the new red tests, say so to the user and stop.
+ Test Files  1 failed | 13 passed (14)
+      Tests  1 failed | 193 passed (194)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/zz-broken.test.ts > deliberately broken
+AssertionError: expected 1 to be 2 // Object.is equality
+
+$ # 3) same failure, but Claude is already continuing because of the hook (stop_hook_active=true)
+Stop hook: tests still failing.
+exit code: 0  (no JSON = not blocked again, no loop)
+
+$ # 4) a type error is added (src/zz-broken.ts)
+decision: block
+Stop hook: typecheck failed. Fix them before finishing, or, if this is an intentional TDD red step and the only failures are the new red tests, say so to the user and stop.
+### typecheck failed
+src/zz-broken.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.
