@@ -25,3 +25,15 @@ describe("AC-15 any team member can read and comment", () => {
     expect({ a, target }).toEqual(before);
   });
 });
+
+describe("AC-16 owners and admins create tasks", () => {
+  it.each(["owner", "admin"] as const)("AC-16 allows %s", (role) => {
+    expect(authorize(actor(role), "task:create", { teamId: TEAM })).toBe(true);
+  });
+
+  it("AC-16 refuses collaborator", () => {
+    expect(
+      authorize(actor("collaborator"), "task:create", { teamId: TEAM }),
+    ).toBe(false);
+  });
+});
