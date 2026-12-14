@@ -17,5 +17,12 @@ export function assignRoles(mode: RoleMode, round: number): RoleAssignment {
     }
     return Object.freeze({ writer: mode.writer, reviewer: mode.reviewer });
   }
-  throw new ValidationError("mode", "Alternate mode is not supported yet");
+  const second = otherAgent(mode.first);
+  return round % 2 === 0
+    ? Object.freeze({ writer: mode.first, reviewer: second })
+    : Object.freeze({ writer: second, reviewer: mode.first });
+}
+
+function otherAgent(agent: AgentId): AgentId {
+  return agent === "claude" ? "codex" : "claude";
 }
