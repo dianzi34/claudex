@@ -67,3 +67,25 @@ describe("AC-17 only the task owner runs rounds and decides", () => {
     },
   );
 });
+
+describe("AC-18 only admins manage members and templates", () => {
+  const actions: readonly Action[] = [
+    "member:list",
+    "member:add",
+    "member:change_role",
+    "template:save",
+    "template:delete",
+  ];
+
+  it.each(actions)("AC-18 allows admin to %s", (action) => {
+    expect(authorize(actor("admin"), action, { teamId: TEAM })).toBe(true);
+  });
+
+  it.each(
+    (["owner", "collaborator"] as const).flatMap((role) =>
+      actions.map((action) => [role, action] as const),
+    ),
+  )("AC-18 refuses %s to %s", (role, action) => {
+    expect(authorize(actor(role), action, { teamId: TEAM })).toBe(false);
+  });
+});
