@@ -34,11 +34,19 @@ const ROLE_ACTIONS: Readonly<Record<Actor["role"], ReadonlySet<Action>>> = {
   collaborator: new Set<Action>(),
 };
 
+const TASK_OWNER_ACTIONS: ReadonlySet<Action> = new Set<Action>([
+  "task:run_round",
+  "task:decide",
+]);
+
 /** Pure permission check (PRD AC-15 … AC-19); `false` maps to 403 FORBIDDEN. */
 export function authorize(
   actor: Actor,
   action: Action,
-  _target: Target,
+  target: Target,
 ): boolean {
+  if (TASK_OWNER_ACTIONS.has(action)) {
+    return target.ownerId !== undefined && target.ownerId === actor.userId;
+  }
   return MEMBER_ACTIONS.has(action) || ROLE_ACTIONS[actor.role].has(action);
 }
