@@ -28,11 +28,17 @@ const MEMBER_ACTIONS: ReadonlySet<Action> = new Set<Action>([
   "template:list",
 ]);
 
+const ROLE_ACTIONS: Readonly<Record<Actor["role"], ReadonlySet<Action>>> = {
+  owner: new Set<Action>(["task:create"]),
+  admin: new Set<Action>(["task:create"]),
+  collaborator: new Set<Action>(),
+};
+
 /** Pure permission check (PRD AC-15 … AC-19); `false` maps to 403 FORBIDDEN. */
 export function authorize(
-  _actor: Actor,
+  actor: Actor,
   action: Action,
   _target: Target,
 ): boolean {
-  return MEMBER_ACTIONS.has(action);
+  return MEMBER_ACTIONS.has(action) || ROLE_ACTIONS[actor.role].has(action);
 }
