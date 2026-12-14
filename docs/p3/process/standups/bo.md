@@ -5,8 +5,6 @@ Two per day (morning, evening) during the 2-day sprints.
 
 ## Sprint 1 (12/13 – 12/14)
 
-_No entries for 12/13: missed, not back-filled._
-
 ### 2026-12-14 afternoon
 
 - **Done:** Reviewed Xinyu's PRs #51 (Day-0 contract), #31 (P3 plan) and
