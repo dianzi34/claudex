@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { authorize } from "@/domain/auth";
 import type { Action } from "@/domain/auth";
-import { actor, ROLES, TEAM } from "./fixtures";
+import { actor, OTHER_TEAM, ROLES, TEAM } from "./fixtures";
 
 describe("AC-15 any team member can read and comment", () => {
   const actions: readonly Action[] = [
@@ -87,5 +87,31 @@ describe("AC-18 only admins manage members and templates", () => {
     ),
   )("AC-18 refuses %s to %s", (role, action) => {
     expect(authorize(actor(role), action, { teamId: TEAM })).toBe(false);
+  });
+});
+
+describe("AC-19 actors from another team are refused", () => {
+  const all: readonly Action[] = [
+    "task:list",
+    "task:view",
+    "task:comment",
+    "template:list",
+    "task:create",
+    "task:run_round",
+    "task:decide",
+    "member:list",
+    "member:add",
+    "member:change_role",
+    "template:save",
+    "template:delete",
+  ];
+
+  it.each(
+    ROLES.flatMap((role) => all.map((action) => [role, action] as const)),
+  )("AC-19 refuses %s of another team to %s", (role, action) => {
+    const a = actor(role, { teamId: OTHER_TEAM });
+    expect(authorize(a, action, { teamId: TEAM, ownerId: a.userId })).toBe(
+      false,
+    );
   });
 });
