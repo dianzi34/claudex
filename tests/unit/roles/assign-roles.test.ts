@@ -71,3 +71,41 @@ describe("AC-23 alternate mode swaps the roles every round", () => {
     },
   );
 });
+
+describe("AC-25 round must be a non-negative integer", () => {
+  const modes: readonly RoleMode[] = [
+    { kind: "fixed", writer: "claude", reviewer: "codex" },
+    { kind: "alternate", first: "codex" },
+  ];
+  it.each(
+    modes.flatMap((mode) =>
+      [-1, 1.5, Number.NaN, Number.POSITIVE_INFINITY].map((round) => ({
+        mode,
+        round,
+      })),
+    ),
+  )(
+    "AC-25 $mode.kind mode throws ValidationError on round for $round",
+    ({ mode, round }) => {
+      let error: unknown;
+      try {
+        assignRoles(mode, round);
+      } catch (e) {
+        error = e;
+      }
+      expect(error).toBeInstanceOf(ValidationError);
+      expect(error).toMatchObject({ field: "round" });
+    },
+  );
+
+  it("AC-25 checks the mode before the round", () => {
+    const mode: RoleMode = {
+      kind: "fixed",
+      writer: "codex",
+      reviewer: "codex",
+    };
+    expect(() => assignRoles(mode, -1)).toThrow(
+      expect.objectContaining({ field: "reviewer" }),
+    );
+  });
+});
