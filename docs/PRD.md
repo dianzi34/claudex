@@ -197,3 +197,20 @@ Actions: `task:list`, `task:view`, `task:comment`, `template:list`,
   the actor's `userId` equals the task's `ownerId`.
 
 `authorize` is pure: it reads only its arguments and changes none of them.
+
+**Round 7 — sign-in (P3, #34)**
+
+Users sign in with GitHub through Auth.js (JWT session; the secrets
+`AUTH_SECRET`, `AUTH_GITHUB_ID` and `AUTH_GITHUB_SECRET` come only from
+server env vars, never `NEXT_PUBLIC_*`). Every request passes through the
+proxy (`src/proxy.ts`), which asks `routeAccess(pathname, signedIn)` in
+`src/infra/auth/` what to do.
+
+- **AC-20** Given a signed-in request, then `routeAccess` returns `allow` for
+  any path. Given a signed-out request, then it returns `allow` for the
+  public paths (the home page `/` and everything under `/api/auth/`, the
+  Auth.js sign-in routes), `unauthorized` for any other path under `/api/`
+  (the proxy answers `401 UNAUTHENTICATED`), and `redirect` for any other
+  page (the proxy sends the user to sign-in and back). A path that only
+  starts with the same letters is not public: `/api/authx` is refused and
+  `/apix` is a page.
