@@ -30,7 +30,14 @@ const MEMBER_ACTIONS: ReadonlySet<Action> = new Set<Action>([
 
 const ROLE_ACTIONS: Readonly<Record<Actor["role"], ReadonlySet<Action>>> = {
   owner: new Set<Action>(["task:create"]),
-  admin: new Set<Action>(["task:create"]),
+  admin: new Set<Action>([
+    "task:create",
+    "member:list",
+    "member:add",
+    "member:change_role",
+    "template:save",
+    "template:delete",
+  ]),
   collaborator: new Set<Action>(),
 };
 
