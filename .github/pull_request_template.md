@@ -34,8 +34,11 @@ Reviewer: <!-- partner + agent session that reviewed it, e.g. `/review-pr` in a 
 
 Human sign-off: <!-- name, approve / request changes -->
 
-## AI usage
+## AI Disclosure
 
-- Tools: <!-- e.g. Claude Code, skills (/tdd-ac, /review-pr), sub-agents, MCP servers -->
-- Rough AI share: <!-- e.g. ~80% of code, ~50% of tests -->
-- Human review: <!-- what the human read, changed or decided -->
+<!-- Format from the course (W11, "PR Metadata for AI Code"). -->
+
+- **% AI-generated:** ~\_\_%
+- **AI tool:** <!-- e.g. Claude Code (+ skills / sub-agents / MCP used) -->
+- **Human review:** <!-- e.g. Yes, C.L.E.A.R. applied by <partner>; what was read or changed -->
+- **Security check:** <!-- e.g. input validated with zod, authorize() on every route, no secrets in diff -->
