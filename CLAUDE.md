@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-ClaudeX — a multi-agent workbench: a Worker agent produces a result, a Reviewer agent checks it against acceptance criteria, revisions are capped, and a human gives final approval. The HW4 feature is the pure-domain workflow state machine (`src/domain/workflow/`). Product requirements and acceptance criteria (AC-01 … AC-12):
+ClaudeX — Claude (Anthropic API) and Codex (OpenAI API) check each other's work: one agent writes a result, the other reviews it against the owner's checklist, revisions are capped, and a human gives final approval. Roles: Owner, Collaborator, Admin. The app runs in demo mode (prepared agent responses) by default; teams can bring their own API keys. Project 3 builds the full-stack app on top of the HW4/HW5 workflow state machine (`src/domain/workflow/`); the P3 plan and work split are in `docs/p3/PLAN.md`. Product requirements and acceptance criteria (AC-01 … AC-14):
 
 @docs/PRD.md
 
@@ -12,7 +12,7 @@ The README is unmodified `create-next-app` boilerplate (its `app/page.tsx` path 
 
 ## Tech stack
 
-Next.js 16 (App Router), React 19, TypeScript strict, Tailwind v4, Vitest 5 + V8 coverage, ESLint 9, Prettier 3, npm, Node 24.
+Next.js 16 (App Router), React 19, TypeScript strict, zod 4 (request schemas), Tailwind v4, Vitest 5 + V8 coverage, ESLint 9, Prettier 3, npm, Node 24.
 
 ```bash
 npm run dev            # Next dev server on http://localhost:3000
@@ -30,7 +30,7 @@ npx vitest run -t "AC-06"                                    # single test / AC 
 
 ## Architecture decisions
 
-- Layers: `src/domain/` (pure business rules), `src/app/` (Next.js), `src/infra/` (adapters, not built yet). Dependencies point inward — `domain` imports nothing from `app`, `infra`, `next`, `react`, Node I/O or any SDK.
+- Layers: `src/domain/` (pure business rules and the ports in `ports.ts`), `src/contracts/` (zod request schemas and error codes, see `docs/API.md`), `src/app/` (Next.js), `src/infra/` (adapters and in-memory fakes; `container.ts` is the only place that picks implementations). Dependencies point inward — `domain` imports nothing from `app`, `infra`, `next`, `react`, Node I/O or any SDK.
 - D1: the workflow state machine is pure domain code (workflow + event → next workflow).
 - D2: workflow values are immutable; a failed transition leaves the input unchanged.
 - D3: plain-TypeScript transition table, no XState or similar.
@@ -65,7 +65,7 @@ Strict TDD, one acceptance criterion per red → green → refactor cycle; the f
 - Do keep each change scoped to one issue/AC; update the PRD/ARCHITECTURE/TESTING docs when a decision changes, rather than restating it here.
 - Do run `lint`, `typecheck`, `format:check` and `test` before opening a PR.
 - Don't add runtime dependencies to domain code (`src/domain/`) — no state-machine library or anything else. Other layers may add one only after both teammates agree in the PR.
-- Don't build AI provider calls, persistence or UI for HW4 — out of scope (PRD §3).
+- Do talk to storage and AI agents only through the ports in `src/domain/ports.ts`, obtained from `getContainer()`; every new repository implementation must pass the shared contract suites in `tests/contract/`.
 - Don't write implementation in a red commit, or tests in a green commit.
 - Don't put secrets in code or `NEXT_PUBLIC_` vars; copy `.env.example` to `.env.local` (never committed).
 
@@ -76,5 +76,5 @@ This is a two-person course project (graded on authentic Claude Code workflow an
 - One issue → one branch → one PR. Never push directly to `main`.
 - TDD: commit the failing test on its own first, then the implementation. Never rewrite history to manufacture RED→GREEN evidence.
 - Commits must **not** carry AI attribution (no `Co-Authored-By: Claude` trailers). Record AI usage in the PR description instead (tools used, rough AI %, human review done).
-- Evidence (logs, test output, standups) must be real; mark gaps as "待补" rather than filling them in. Redact keys and local paths.
+- Evidence (logs, test output, standups) must be real; mark gaps as "TBD" rather than filling them in. Redact keys and local paths.
 - Force-push, history rewrites and deploys need both teammates' confirmation.

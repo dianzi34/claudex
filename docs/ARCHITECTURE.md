@@ -1,6 +1,6 @@
 # ClaudeX — Architecture
 
-Status: draft for HW4. Owner: Xinyu Li. Reviewer: Bo Pang.
+Status: updated for P3 (Day-0 contract, #32). Owner: Xinyu Li. Reviewer: Bo Pang.
 
 ## 1. Stack
 
@@ -12,18 +12,21 @@ Import alias: `@/` → `src/`.
 
 ```
 src/
-  domain/   pure TypeScript business rules (HW4: workflow/)
-  app/      Next.js App Router: pages, layouts, route handlers
-  infra/    adapters to the outside world: database, AI providers (not built yet)
+  domain/     pure TypeScript business rules (workflow/) and ports.ts (Day-0 contract)
+  contracts/  zod request schemas and error codes shared by routes, UI and tests
+  app/        Next.js App Router: pages, layouts, route handlers
+  infra/      adapters (database, AI providers), fakes/ (in-memory + demo agents), container.ts
 tests/
-  unit/     Vitest unit tests, mirroring src/ (tests/unit/workflow/ ↔ src/domain/workflow/)
+  unit/       Vitest unit tests, mirroring src/ (tests/unit/workflow/ ↔ src/domain/workflow/)
+  contract/   shared suites every repository implementation must pass (not run on their own)
 ```
 
-| Layer    | May import              | Must not import                                    |
-| -------- | ----------------------- | -------------------------------------------------- |
-| `domain` | other `domain` modules  | `app`, `infra`, `next`, `react`, Node I/O, any SDK |
-| `app`    | `domain`, `infra`       | —                                                  |
-| `infra`  | `domain` (types, ports) | `app`                                              |
+| Layer       | May import                     | Must not import                                    |
+| ----------- | ------------------------------ | -------------------------------------------------- |
+| `domain`    | other `domain` modules         | `app`, `infra`, `next`, `react`, Node I/O, any SDK |
+| `contracts` | `zod`                          | `app`, `infra`                                     |
+| `app`       | `domain`, `contracts`, `infra` | —                                                  |
+| `infra`     | `domain` (types, ports)        | `app`                                              |
 
 Dependencies point inward: the domain knows nothing about the framework, the
 database or the AI provider. When infra arrives, the domain defines the
@@ -67,8 +70,14 @@ Coverage is measured over `src/**/*.ts`.
 The state machine design is final in `docs/plans/workflow-state-machine.md`:
 public API in §4, error semantics (typed errors are thrown) in §3, and the test
 layout in §6. The code is built in three TDD rounds (R1–R3) under
-`src/domain/workflow/`, with tests in `tests/unit/workflow/`. `src/infra/` does
-not exist yet.
+`src/domain/workflow/`, with tests in `tests/unit/workflow/`.
+
+P3 Day-0 contract (#32): `src/domain/ports.ts` declares the repositories
+(`TaskRepository`, `TeamRepository`) and the `AgentProvider` interface;
+`src/infra/fakes/` implements them in memory with a deterministic
+`DemoAgentProvider`; `src/infra/container.ts` wires them. The Prisma
+repositories (#44) and live providers (#45) plug in behind the same ports.
+Routes and error codes are in `docs/API.md`.
 
 The scaffold's smoke test (`tests/unit/smoke.test.ts`) is deleted in R1 (plan
 §7). After that, the workflow tests cover the `@/` alias, because they import
