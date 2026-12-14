@@ -1,8 +1,8 @@
 # ClaudeX — Testing Strategy
 
-Applies to all domain code, starting with the workflow state machine
-(`src/domain/workflow/`, PRD §4). Acceptance criteria (AC-01 … AC-14) are
-defined in `docs/PRD.md` §4.3.
+Applies to all domain code: the workflow state machine
+(`src/domain/workflow/`, PRD §4, AC-01 … AC-14 in §4.3) and the permission
+check (`src/domain/auth/`, PRD Section 5, AC-15 … AC-19 in §5.1).
 
 ## 1. TDD cycle
 
@@ -47,7 +47,9 @@ No AI attribution trailers in commits (see `CLAUDE.md`).
   `generation.test.ts`, `review.test.ts`, `owner-approval.test.ts`,
   `revision-cap.test.ts`, `owner-rejection.test.ts`,
   `invalid-transitions.test.ts`, `transition-history.test.ts` and
-  `worker-failure.test.ts`.
+  `worker-failure.test.ts`. Permissions (AC-15 … AC-19) are in
+  `tests/unit/auth/authorize.test.ts`, one `describe` per AC, with helpers in
+  `tests/unit/auth/fixtures.ts`.
 - Shared helpers (`validInput()`, `workflowIn(state, opts)`) live in
   `tests/unit/workflow/fixtures.ts`. It isn't a `*.test.ts` file, so Vitest
   doesn't run it as a test.
