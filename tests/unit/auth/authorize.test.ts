@@ -37,3 +37,33 @@ describe("AC-16 owners and admins create tasks", () => {
     ).toBe(false);
   });
 });
+
+describe("AC-17 only the task owner runs rounds and decides", () => {
+  const actions = ["task:run_round", "task:decide"] as const;
+
+  it.each(ROLES.flatMap((role) => actions.map((a) => [role, a] as const)))(
+    "AC-17 allows the task owner (role %s) to %s",
+    (role, action) => {
+      const a = actor(role);
+      expect(authorize(a, action, { teamId: TEAM, ownerId: a.userId })).toBe(
+        true,
+      );
+    },
+  );
+
+  it.each(ROLES.flatMap((role) => actions.map((a) => [role, a] as const)))(
+    "AC-17 refuses a non-owner (role %s) to %s",
+    (role, action) => {
+      expect(
+        authorize(actor(role), action, { teamId: TEAM, ownerId: "someone" }),
+      ).toBe(false);
+    },
+  );
+
+  it.each(actions)(
+    "AC-17 refuses %s when the target has no owner",
+    (action) => {
+      expect(authorize(actor("owner"), action, { teamId: TEAM })).toBe(false);
+    },
+  );
+});
