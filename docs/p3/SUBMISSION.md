@@ -157,9 +157,9 @@ flowchart LR
 
 | Requirement                                     | Evidence                                                                                 | Owner | Status |
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------- | ----- | ------ |
-| Sprint 1 (12/11–12/13): planning                | `docs/p3/process/sprint-1-planning.md`                                                   | Xinyu | TBD    |
-| Sprint 1: retrospective                         | `docs/p3/process/sprint-1-retro.md` (Xinyu's points TBD)                                 | Bo    | ✅     |
-| Sprint 2: planning                              | `docs/p3/process/sprint-2-planning.md` (draft; Xinyu to agree 12/15)                     | Bo    | Draft  |
+| Sprint 1 (12/13–12/14): planning                | `docs/p3/process/sprint-1-planning.md`                                                   | Xinyu | TBD    |
+| Sprint 1: retrospective                         | `docs/p3/process/sprint-1-retro.md` (Xinyu's points TBD)                                 | Bo    | Draft  |
+| Sprint 2: planning                              | `docs/p3/process/sprint-2-planning.md` (agreed by Xinyu on #57, 12/15)                   | Bo    | ✅     |
 | Sprint 2: retrospective                         | `docs/p3/process/sprint-2-retro.md`                                                      | Xinyu | TBD    |
 | GitHub Issues with testable acceptance criteria | issue list link                                                                          | Both  | TBD    |
 | Branch-per-issue workflow with PR reviews       | PR list link                                                                             | Both  | TBD    |

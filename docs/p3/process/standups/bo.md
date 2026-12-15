@@ -46,7 +46,7 @@ Two per day (morning, evening) during the 2-day sprints.
 ### 2026-12-14, third entry
 
 - **Done (since the evening entry):**
-  - Wrote the Sprint 1 retro (`docs/p3/process/sprint-1-retro.md`, in #57); Xinyu's points are still TBD.
+  - Wrote the Sprint 1 retro (`docs/p3/process/sprint-1-retro.md`, in #57; committed together with the evening entry); Xinyu's points are still TBD.
   - Opened #62: a first draft of the P3 blog post for dev.to (#50), about 2,300 words, with TBDs where the evidence doesn't exist yet (merged CI run, live deploy, video link).
   - Drafted the Sprint 2 planning (`docs/p3/process/sprint-2-planning.md`, in #57), earlier than planned so the 12/15 morning can go to merging. It proposes moving the API routes, #38 E2E and #42 README to me; this is a proposal until Xinyu agrees.
 - **Next (12/15):** morning standup; agree the Sprint 2 split and the E2E sign-in approach with Xinyu; approve #53 once it's ready; merge in order and fix the conflicts in my PRs; then the routes, E2E and README, and in the evening the blog TBDs, my reflection and the Claude Code part of the video.

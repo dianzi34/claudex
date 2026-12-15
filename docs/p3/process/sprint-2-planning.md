@@ -1,8 +1,7 @@
 # Sprint 2 — Planning
 
-Drafted: 2026-12-14 (evening) by Bo Pang. Agreed with Xinyu Li: TBD
-(12/15 morning). The split and the cut line below are proposals until she
-agrees.
+Drafted: 2026-12-14 (evening) by Bo Pang. Agreed with Xinyu Li on 12/15 in
+her comment on PR #57: #38, #42 and the API routes move to Bo.
 
 ## Dates and hard stop
 
@@ -34,24 +33,24 @@ conflicts in his PRs as each one goes in.
 
 ## Sprint backlog
 
-| Issue  | What                                                                                                       | Owner (proposed) | Priority (PLAN §1) |
-| ------ | ---------------------------------------------------------------------------------------------------------- | ---------------- | ------------------ |
-| #35    | UI: task list and create task                                                                              | Xinyu            | P0                 |
-| #36    | UI: task detail, versions, per-item feedback, Owner approve / reject                                       | Xinyu            | P0                 |
-| routes | `/api/tasks`, `/api/tasks/:id/rounds`, `/decision`, `/comments` wired to `authorize()`, zod and `runRound` | Bo (proposed)    | P0                 |
-| #37    | Admin: members and roles (P0); shared checklist templates (P1)                                             | Xinyu            | P0 / P1            |
-| #38    | Playwright E2E of the demo flow                                                                            | Bo (proposed)    | P0                 |
-| #40    | Vercel deploy: preview on PR, production on merge, demo mode by default                                    | Xinyu            | P0                 |
-| #42    | README with Mermaid diagram, run and test instructions                                                     | Bo (proposed)    | P0                 |
-| #50    | Blog post (PR #62): fill TBDs, both read it, publish on dev.to                                             | Bo + Xinyu       | deliverable        |
-| —      | Video, 5–10 min (app: Xinyu; Claude Code workflow: Bo)                                                     | Both             | deliverable        |
-| —      | Reflections, 500 words each                                                                                | Each             | deliverable        |
-| —      | Sprint 2 retro                                                                                             | Xinyu            | deliverable        |
-| —      | SUBMISSION.md, final CI run on `main`, Showcase form                                                       | Both             | deliverable        |
+| Issue | What                                                                                                             | Owner      | Priority (PLAN §1) |
+| ----- | ---------------------------------------------------------------------------------------------------------------- | ---------- | ------------------ |
+| #35   | UI: task list and create task                                                                                    | Xinyu      | P0                 |
+| #36   | UI: task detail, versions, per-item feedback, Owner approve / reject                                             | Xinyu      | P0                 |
+| #65   | `/api/tasks`, `/api/tasks/:id/rounds`, `/decision`, `/comments` wired to `authorize()`, zod and `runRound` (#65) | Bo         | P0                 |
+| #37   | Admin: members and roles (P0); shared checklist templates (P1)                                                   | Xinyu      | P0 / P1            |
+| #38   | Playwright E2E of the demo flow                                                                                  | Bo         | P0                 |
+| #40   | Vercel deploy: preview on PR, production on merge, demo mode by default                                          | Xinyu      | P0                 |
+| #42   | README with Mermaid diagram, run and test instructions                                                           | Bo         | P0                 |
+| #50   | Blog post (PR #62): fill TBDs, both read it, publish on dev.to                                                   | Bo + Xinyu | deliverable        |
+| —     | Video, 5–10 min (app: Xinyu; Claude Code workflow: Bo)                                                           | Both       | deliverable        |
+| —     | Reflections, 500 words each                                                                                      | Each       | deliverable        |
+| —     | Sprint 2 retro                                                                                                   | Xinyu      | deliverable        |
+| —     | SUBMISSION.md, final CI run on `main`, Showcase form                                                             | Both       | deliverable        |
 
 **Why the split changes:** in the Sprint 1 plan Xinyu held every UI issue as
 well as deploy, which is too much for one day. Bo's Sprint 1 issues are code
-complete, so the proposal moves the API routes, E2E and the README to Bo.
+complete, so the API routes, E2E and the README move to Bo (agreed 12/15).
 Xinyu keeps the pages, the Admin page and the deploy, because the Vercel
 project and the OAuth App are on her account.
 

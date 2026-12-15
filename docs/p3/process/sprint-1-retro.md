@@ -23,15 +23,15 @@ Pulled forward from Sprint 2: #45 `runRound` (PR #59), #48 security-reviewer
 (PR #60) and #49 OWASP notes (PR #61).
 
 **Result:** the code for 7 of the 9 sprint issues exists and is tested, but
-only 2 are merged. The UI (#35, #36) has not started, so the sprint goal ("the
-app exists on a fake backend") is **not met**. There is no page to click
+only 2 are merged. The UI (#35, #36) has not started, so the sprint goal ("Everything the
+app and the pipeline need to exist on a fake backend") is **not met**. There is no page to click
 through yet.
 
 ## What went well
 
 - **Strict TDD held up.** #53 (AC-15 … AC-20) and #54 (AC-21 … AC-26) both have
-  a red commit before every green. The reviewer re-ran each commit on its own
-  to check. Where a test passed when it was written (AC-24, AC-29, AC-31),
+  a red commit before every green. #53's reviewer (Bo) re-ran each commit on
+  its own to check; Xinyu did the same for #54 on 12/15. Where a test passed when it was written (AC-24, AC-29, AC-31),
   the commit says so, and a temporary mutation showed the test can fail.
 - **Parallel worktrees worked.** Bo ran 7 worktrees (#43, #44, #45, #46, #47,
   #48, #49) with no clashes. #59 was stacked on #54 instead of waiting.
@@ -52,8 +52,8 @@ through yet.
   conflicts we'll have (`package-lock.json` in #54 / #58, `docs/ARCHITECTURE.md`).
 - **The UI didn't start.** Without #35 / #36 there's nothing to demo, and E2E
   (#38) and the deploy (#40) can't really begin.
-- **Missed standups.** Bo wrote no standup on 12/13. Xinyu has no 12/14
-  entry in the repo yet. We didn't back-fill.
+- **Missed standups.** Bo: 3, all on 12/14 (none on 12/13, no morning
+  entries). Xinyu: 1 (12/13 evening). We didn't back-fill.
 - **AI output needed catching:**
   - The PR descriptions Claude Code drafted for me claimed "Bo read every
     diff" when I had only read the session summaries. I caught it, and the
