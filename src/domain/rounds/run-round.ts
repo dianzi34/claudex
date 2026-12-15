@@ -1,9 +1,4 @@
-import type {
-  AgentError,
-  AgentProviders,
-  Task,
-  Version,
-} from "@/domain/ports";
+import type { AgentError, AgentProviders, Task, Version } from "@/domain/ports";
 import { assignRoles } from "@/domain/roles";
 import { InvalidTransitionError, transition } from "@/domain/workflow";
 
