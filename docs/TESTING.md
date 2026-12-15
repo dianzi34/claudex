@@ -52,7 +52,8 @@ No AI attribution trailers in commits (see `CLAUDE.md`).
   `worker-failure.test.ts`. Permissions (AC-15 … AC-19) are in
   `tests/unit/auth/authorize.test.ts`, one `describe` per AC, with helpers in
   `tests/unit/auth/fixtures.ts`. Task creation (AC-33, AC-34) is in
-  `tests/unit/tasks/create-task.test.ts`, membership (AC-35) in
+  `tests/unit/tasks/create-task.test.ts`, the owner decision (AC-36) in
+  `decide-task.test.ts`, comments (AC-37) in `add-comment.test.ts`, membership (AC-35) in
   `tests/unit/auth/membership.test.ts`, and app-layer helpers (form parsing,
   `resolveActor`) in `tests/unit/app/` and `tests/unit/infra/`.
 - Shared helpers (`validInput()`, `workflowIn(state, opts)`) live in
