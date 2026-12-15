@@ -1,0 +1,80 @@
+import type {
+  AgentError,
+  AgentProviders,
+  Task,
+  Version,
+} from "@/domain/ports";
+import { assignRoles } from "@/domain/roles";
+import { InvalidTransitionError, transition } from "@/domain/workflow";
+
+export interface RunRoundDeps {
+  readonly agents: AgentProviders;
+  /** Current time as ISO 8601. */
+  readonly now: () => string;
+}
+
+export interface RunRoundResult {
+  readonly task: Task;
+  /** The provider failure of this step, or null if the agent answered. */
+  readonly agentError: AgentError | null;
+}
+
+/**
+ * Runs one agent step for a task (#45): one write or one review, then the
+ * matching workflow event. The caller saves the returned task. The only I/O
+ * is through the providers passed in `deps`.
+ */
+export async function runRound(
+  task: Task,
+  deps: RunRoundDeps,
+): Promise<RunRoundResult> {
+  const state = task.workflow.state;
+  if (state === "pending" || state === "generating" || state === "revising") {
+    return writeStep(task, deps);
+  }
+  throw new InvalidTransitionError(state, "SUBMIT_RESULT");
+}
+
+async function writeStep(
+  task: Task,
+  deps: RunRoundDeps,
+): Promise<RunRoundResult> {
+  const workflow =
+    task.workflow.state === "pending"
+      ? transition(task.workflow, { type: "START_GENERATION" })
+      : task.workflow;
+  const round = workflow.revisionRound;
+  const { writer } = assignRoles(task.roleMode, round);
+  const last = task.versions.at(-1);
+
+  const { content } = await deps.agents[writer].write({
+    description: workflow.description,
+    checklist: task.checklist,
+    round,
+    previous:
+      round > 0 && last
+        ? { content: last.content, verdicts: last.verdicts ?? [] }
+        : null,
+  });
+
+  const version: Version = {
+    index: round,
+    content,
+    writer,
+    reviewer: null,
+    verdicts: null,
+    createdAt: deps.now(),
+  };
+  return {
+    task: {
+      ...task,
+      workflow: transition(workflow, {
+        type: "SUBMIT_RESULT",
+        result: content,
+      }),
+      versions: [...task.versions, version],
+      updatedAt: deps.now(),
+    },
+    agentError: null,
+  };
+}
