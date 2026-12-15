@@ -28,3 +28,18 @@ export function inviteMember(
     role: invite.role,
   });
 }
+
+/** The member with a new role (PRD AC-39); the caller saves it. */
+export function changeMemberRole(
+  actor: Actor,
+  member: Member,
+  role: Member["role"],
+): Member {
+  if (!authorize(actor, "member:change_role", { teamId: member.teamId })) {
+    throw new ForbiddenError("member:change_role");
+  }
+  if (member.userId === actor.userId) {
+    throw new ValidationError("role", "You cannot change your own role");
+  }
+  return Object.freeze({ ...member, role });
+}
