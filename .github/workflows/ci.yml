@@ -42,6 +42,24 @@ jobs:
   test:
     name: 3 · Unit + integration tests (coverage ≥ 70%)
     runs-on: ubuntu-latest
+    # Throwaway PostgreSQL for the Prisma contract tests (#44). It lives only
+    # for this job and holds no real data, so no secret is needed.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: claudex_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://ci:ci@localhost:5432/claudex_test
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -49,6 +67,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Apply database migrations (once Prisma is set up)
+        if: hashFiles('prisma/schema.prisma') != ''
+        run: npx prisma migrate deploy
+        env:
+          DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
       # The job fails if any coverage metric drops below 70%.
       - run: >-
           npx vitest run --coverage
