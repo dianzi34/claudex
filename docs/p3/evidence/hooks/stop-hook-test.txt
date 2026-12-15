@@ -1,3 +1,6 @@
+# Condensed excerpt of the hook script output (run directly with Stop JSON on stdin, macOS).
+# Sections 1-4: first version (npx/npm). Sections 5-8: after the #56 review fix (local bins run through Node).
+
 $ # 1) Stop hook on a clean tree (typecheck + 193 tests pass)
 exit code: 0  (no output = Claude may stop)
 
@@ -19,3 +22,25 @@ decision: block
 Stop hook: typecheck failed. Fix them before finishing, or, if this is an intentional TDD red step and the only failures are the new red tests, say so to the user and stop.
 ### typecheck failed
 src/zz-broken.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.
+
+$ # --- after the review fix: tools run as `node node_modules/<pkg>/<bin>`, no npx/npm, no shell ---
+$ # 5) clean tree (typecheck + 290 tests pass)
+exit code: 0  (no output = Claude may stop)
+
+$ # 6) a failing test is added (tests/unit/zz-broken.test.ts)
+decision: block
+Stop hook: tests failed. Fix them before finishing, or, if this is an intentional TDD red step and the only failures are the new red tests, say so to the user and stop.
+### tests failed
+ ❯ tests/unit/zz-broken.test.ts (1 test | 1 failed) 4ms
+ Test Files  1 failed | 15 passed (16)
+      Tests  1 failed | 290 passed (291)
+
+$ # 7) same failure with stop_hook_active=true
+Stop hook: tests still failing.
+stdout: 0 bytes  (not blocked again, no loop)
+
+$ # 8) the tools can't start (project with an empty node_modules)
+stop-typecheck-test: next typegen not found (next/dist/bin/next)
+stop-typecheck-test: typecheck not found (typescript/bin/tsc)
+stop-typecheck-test: tests not found (vitest/vitest.mjs)
+exit code: 0, stdout: 0 bytes  (reported, not blocked with empty details)

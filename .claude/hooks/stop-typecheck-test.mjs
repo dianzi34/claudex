@@ -14,6 +14,8 @@ import path from "node:path";
 
 const projectDir = process.env.CLAUDE_PROJECT_DIR ?? process.cwd();
 const MAX_OUTPUT = 3000; // characters of output passed back to Claude
+// Three steps must finish inside the hook's 180 s timeout in settings.json.
+const STEP_TIMEOUT_MS = 50_000;
 
 function readInput() {
   try {
@@ -23,15 +25,28 @@ function readInput() {
   }
 }
 
-function run(label, command, args) {
-  const result = spawnSync(command, args, {
+// Run a package's own JS entry point with this Node binary: no shell, no
+// `npx`/`npm` (`.cmd` shims on Windows need a shell), same result everywhere.
+function run(label, bin, args) {
+  const script = path.join(projectDir, "node_modules", bin);
+  if (!existsSync(script)) {
+    return { label, ok: false, problem: `not found (${bin})`, output: "" };
+  }
+  const result = spawnSync(process.execPath, [script, ...args], {
     cwd: projectDir,
     encoding: "utf8",
     env: { ...process.env, CI: "1", NO_COLOR: "1", FORCE_COLOR: "0" },
-    timeout: 120_000,
+    timeout: STEP_TIMEOUT_MS,
   });
   const output = `${result.stdout ?? ""}${result.stderr ?? ""}`.trim();
-  return { label, ok: result.status === 0, output };
+  // Couldn't start, or killed by the timeout: that's not a failing check,
+  // so report it and don't block the stop with empty details.
+  const problem = result.error
+    ? `could not run (${result.error.message})`
+    : result.signal
+      ? `timed out after ${STEP_TIMEOUT_MS / 1000} s (${result.signal})`
+      : null;
+  return { label, ok: result.status === 0, problem, output };
 }
 
 function tail(text) {
@@ -45,11 +60,22 @@ if (!existsSync(path.join(projectDir, "node_modules"))) {
   process.exit(0);
 }
 
-run("next typegen", "npx", ["next", "typegen"]);
+const typegen = run("next typegen", "next/dist/bin/next", ["typegen"]);
 const checks = [
-  run("typecheck", "npm", ["run", "-s", "typecheck"]),
-  run("tests", "npx", ["vitest", "run"]),
+  run("typecheck", "typescript/bin/tsc", ["--noEmit"]),
+  run("tests", "vitest/vitest.mjs", ["run"]),
 ];
+
+const problems = [typegen, ...checks].filter((step) => step.problem);
+if (problems.length > 0) {
+  process.stderr.write(
+    problems
+      .map((step) => `stop-typecheck-test: ${step.label} ${step.problem}\n`)
+      .join(""),
+  );
+  process.exit(0);
+}
+
 const failed = checks.filter((check) => !check.ok);
 
 if (failed.length === 0) process.exit(0);
