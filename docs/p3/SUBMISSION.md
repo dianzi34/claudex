@@ -95,10 +95,10 @@ flowchart LR
 
 #### 4.2.5 Agents (W12–W13) — min 1
 
-| Agent                       | Type (sub-agent / team / Agent SDK in app)                                                               | Location                              | Evidence of use (log / PR / screenshot) | Owner | Status |
-| --------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------- | --------------------------------------- | ----- | ------ |
-| security-reviewer           | sub-agent                                                                                                | `.claude/agents/security-reviewer.md` | `TODO`                                  | Bo    | TBD    |
-| (not used) Agent SDK in app | no SDK tokens provided; app uses demo/Anthropic/OpenAI providers instead — not claimed as an Agents item | —                                     | —                                       | —     | n/a    |
+| Agent                       | Type (sub-agent / team / Agent SDK in app)                                                               | Location                              | Evidence of use (log / PR / screenshot)                                      | Owner | Status |
+| --------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------- | ----- | ------ |
+| security-reviewer           | sub-agent                                                                                                | `.claude/agents/security-reviewer.md` | [run on PR #59](evidence/agents/security-reviewer-pr59.md) (1 Medium, 3 Low) | Bo    | ✅     |
+| (not used) Agent SDK in app | no SDK tokens provided; app uses demo/Anthropic/OpenAI providers instead — not claimed as an Agents item | —                                     | —                                                                            | —     | n/a    |
 
 #### 4.2.6 Parallel Development (W12)
 
@@ -145,13 +145,13 @@ flowchart LR
 
 #### 4.2.10 Security (W14) — min 4 gates
 
-| Gate                                                  | Evidence                                              | Owner | Status |
-| ----------------------------------------------------- | ----------------------------------------------------- | ----- | ------ |
-| Pre-commit secrets detection (Gitleaks or equivalent) | config + a blocked-commit screenshot                  | Bo    | TBD    |
-| Dependency scanning (`npm audit` in CI)               | CI run link                                           | Bo    | TBD    |
-| SAST tool or security-focused sub-agent               | `.claude/agents/security-reviewer.md` + sample output | Bo    | TBD    |
-| Security acceptance criteria in Definition of Done    | file path + section                                   | Xinyu | TBD    |
-| OWASP Top 10 awareness documented in CLAUDE.md        | CLAUDE.md section                                     | Bo    | TBD    |
+| Gate                                                  | Evidence                                                                                           | Owner | Status |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ----- | ------ |
+| Pre-commit secrets detection (Gitleaks or equivalent) | config + a blocked-commit screenshot                                                               | Bo    | TBD    |
+| Dependency scanning (`npm audit` in CI)               | CI run link                                                                                        | Bo    | TBD    |
+| SAST tool or security-focused sub-agent               | `.claude/agents/security-reviewer.md` + [sample output](evidence/agents/security-reviewer-pr59.md) | Bo    | ✅     |
+| Security acceptance criteria in Definition of Done    | file path + section                                                                                | Xinyu | TBD    |
+| OWASP Top 10 awareness documented in CLAUDE.md        | CLAUDE.md section                                                                                  | Bo    | TBD    |
 
 ## 5. Pair Process
 
