@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { ForbiddenError } from "@/domain/auth";
 import type { Actor, Member } from "@/domain/ports";
-import { inviteMember } from "@/domain/team";
+import { changeMemberRole, inviteMember } from "@/domain/team";
 import { ValidationError } from "@/domain/workflow";
 
 const admin: Actor = { userId: "ada", teamId: "team-1", role: "admin" };
@@ -46,5 +46,43 @@ describe("AC-38 admins invite members", () => {
         null,
       ),
     ).toThrow(ForbiddenError);
+  });
+});
+
+describe("AC-39 admins change a member's role", () => {
+  const member: Member = {
+    userId: "octocat",
+    teamId: "team-1",
+    name: "Octo Cat",
+    role: "collaborator",
+  };
+
+  it("AC-39 returns the member with the new role", () => {
+    expect(changeMemberRole(admin, member, "owner")).toEqual({
+      ...member,
+      role: "owner",
+    });
+    expect(member.role).toBe("collaborator");
+  });
+
+  it("AC-39 an admin cannot change their own role", () => {
+    const self: Member = {
+      userId: "ada",
+      teamId: "team-1",
+      name: "Ada",
+      role: "admin",
+    };
+    const change = () => changeMemberRole(admin, self, "owner");
+    expect(change).toThrow(ValidationError);
+    expect(change).toThrow(expect.objectContaining({ field: "role" }));
+  });
+
+  it.each([
+    ["an owner", { ...admin, role: "owner" as const }],
+    ["an admin of another team", { ...admin, teamId: "team-2" }],
+  ])("AC-39 refuses %s", (_label, who) => {
+    expect(() => changeMemberRole(who, member, "owner")).toThrow(
+      ForbiddenError,
+    );
   });
 });
