@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { connection } from "next/server";
 import { auth, signIn, signOut } from "@/auth";
 
@@ -30,6 +31,9 @@ export async function SessionStatus() {
       }}
     >
       <span>Signed in as {session.user.name ?? session.user.email}</span>
+      <Link href="/tasks" className="underline">
+        Tasks
+      </Link>
       <button type="submit" className="rounded border px-3 py-1">
         Sign out
       </button>
