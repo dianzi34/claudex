@@ -1,8 +1,10 @@
 # ClaudeX — Testing Strategy
 
 Applies to all domain code: the workflow state machine
-(`src/domain/workflow/`, PRD §4, AC-01 … AC-14 in §4.3) and the permission
-check (`src/domain/auth/`, PRD Section 5, AC-15 … AC-19 in §5.1).
+(`src/domain/workflow/`, PRD §4, AC-01 … AC-14 in §4.3) the permission
+check (`src/domain/auth/`, PRD Section 5, AC-15 … AC-19 in §5.1) and task
+creation and membership (`src/domain/tasks/`, `src/domain/auth/`, PRD Section
+6, AC-33 … AC-35).
 
 ## 1. TDD cycle
 
@@ -49,7 +51,10 @@ No AI attribution trailers in commits (see `CLAUDE.md`).
   `invalid-transitions.test.ts`, `transition-history.test.ts` and
   `worker-failure.test.ts`. Permissions (AC-15 … AC-19) are in
   `tests/unit/auth/authorize.test.ts`, one `describe` per AC, with helpers in
-  `tests/unit/auth/fixtures.ts`.
+  `tests/unit/auth/fixtures.ts`. Task creation (AC-33, AC-34) is in
+  `tests/unit/tasks/create-task.test.ts`, membership (AC-35) in
+  `tests/unit/auth/membership.test.ts`, and app-layer helpers (form parsing,
+  `resolveActor`) in `tests/unit/app/` and `tests/unit/infra/`.
 - Shared helpers (`validInput()`, `workflowIn(state, opts)`) live in
   `tests/unit/workflow/fixtures.ts`. It isn't a `*.test.ts` file, so Vitest
   doesn't run it as a test.
