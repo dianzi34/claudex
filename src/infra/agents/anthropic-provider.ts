@@ -6,6 +6,7 @@ import type {
 } from "@/domain/ports";
 import { AgentError } from "@/domain/ports";
 import {
+  isRecord,
   parseVerdicts,
   postJson,
   reviewPrompt,
@@ -55,9 +56,14 @@ export class AnthropicAgentProvider implements AgentProvider {
         system: prompt.system,
         messages: [{ role: "user", content: prompt.user }],
       },
-    )) as { content?: { type?: string; text?: string }[] };
-    const text = body.content?.find((block) => block.type === "text")?.text;
-    if (!text) {
+    )) as unknown;
+    const blocks =
+      isRecord(body) && Array.isArray(body.content) ? body.content : [];
+    const block: unknown = blocks.find(
+      (b: unknown) => isRecord(b) && b.type === "text",
+    );
+    const text = isRecord(block) ? block.text : undefined;
+    if (typeof text !== "string" || text === "") {
       throw new AgentError(this.agent, "claude returned no text");
     }
     return text;

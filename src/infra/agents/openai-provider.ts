@@ -6,6 +6,7 @@ import type {
 } from "@/domain/ports";
 import { AgentError } from "@/domain/ports";
 import {
+  isRecord,
   parseVerdicts,
   postJson,
   reviewPrompt,
@@ -56,9 +57,13 @@ export class OpenAIAgentProvider implements AgentProvider {
           { role: "user", content: prompt.user },
         ],
       },
-    )) as { choices?: { message?: { content?: string | null } }[] };
-    const text = body.choices?.[0]?.message?.content;
-    if (!text) {
+    )) as unknown;
+    const choices =
+      isRecord(body) && Array.isArray(body.choices) ? body.choices : [];
+    const first: unknown = choices[0];
+    const message = isRecord(first) ? first.message : undefined;
+    const text = isRecord(message) ? message.content : undefined;
+    if (typeof text !== "string" || text === "") {
       throw new AgentError(this.agent, "codex returned no text");
     }
     return text;
