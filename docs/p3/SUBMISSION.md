@@ -145,13 +145,13 @@ flowchart LR
 
 #### 4.2.10 Security (W14) — min 4 gates
 
-| Gate                                                  | Evidence                                              | Owner | Status |
-| ----------------------------------------------------- | ----------------------------------------------------- | ----- | ------ |
-| Pre-commit secrets detection (Gitleaks or equivalent) | config + a blocked-commit screenshot                  | Bo    | TBD    |
-| Dependency scanning (`npm audit` in CI)               | CI run link                                           | Bo    | TBD    |
-| SAST tool or security-focused sub-agent               | `.claude/agents/security-reviewer.md` + sample output | Bo    | TBD    |
-| Security acceptance criteria in Definition of Done    | file path + section                                   | Xinyu | TBD    |
-| OWASP Top 10 awareness documented in CLAUDE.md        | CLAUDE.md section                                     | Bo    | TBD    |
+| Gate                                                  | Evidence                                                         | Owner | Status |
+| ----------------------------------------------------- | ---------------------------------------------------------------- | ----- | ------ |
+| Pre-commit secrets detection (Gitleaks or equivalent) | config + a blocked-commit screenshot                             | Bo    | TBD    |
+| Dependency scanning (`npm audit` in CI)               | CI run link                                                      | Bo    | TBD    |
+| SAST tool or security-focused sub-agent               | `.claude/agents/security-reviewer.md` + sample output            | Bo    | TBD    |
+| Security acceptance criteria in Definition of Done    | file path + section                                              | Xinyu | TBD    |
+| OWASP Top 10 awareness documented in CLAUDE.md        | `docs/OWASP.md`, imported by `@docs/OWASP.md` in CLAUDE.md (#49) | Bo    | ✅     |
 
 ## 5. Pair Process
 

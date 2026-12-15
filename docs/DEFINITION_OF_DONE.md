@@ -44,5 +44,6 @@ below holds. The reviewer checks them in the PR's C.L.E.A.R. review.
 - [ ] **Dependencies.** `npm audit` in CI reports no high or critical
       vulnerabilities, or the PR explains why one is accepted.
 - [ ] **OWASP Top 10.** The change was checked against the OWASP Top 10
-      notes in CLAUDE.md (security reviewer sub-agent output linked when the
-      change touches auth, data access or agent calls).
+      notes (`docs/OWASP.md`, imported in CLAUDE.md); the security-reviewer
+      sub-agent output is linked when the change touches auth, data access or
+      agent calls.
