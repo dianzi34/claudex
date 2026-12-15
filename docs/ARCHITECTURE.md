@@ -79,6 +79,14 @@ P3 Day-0 contract (#32): `src/domain/ports.ts` declares the repositories
 repositories (#44) and live providers (#45) plug in behind the same ports.
 Routes and error codes are in `docs/API.md`.
 
+Persistence (#44): `prisma/schema.prisma` and `prisma/migrations/` define the
+PostgreSQL schema. `src/infra/prisma/` holds `createPrismaClient(url)` and
+`PrismaTaskRepository` / `PrismaTeamRepository`, which pass the same contract
+suites as the in-memory fakes. The Prisma client is generated into
+`src/infra/prisma/generated/` (git-ignored, built on `npm install`). The task
+is stored as rows for versions, feedback and comments, with the checklist,
+role mode and workflow value as JSON columns.
+
 The scaffold's smoke test (`tests/unit/smoke.test.ts`) is deleted in R1 (plan
 §7). After that, the workflow tests cover the `@/` alias, because they import
 `@/domain/workflow`.

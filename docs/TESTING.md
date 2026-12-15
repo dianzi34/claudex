@@ -101,7 +101,25 @@ expect(workflow).toEqual(before);
 - **Determinism.** Domain tests use no timers, network, randomness or
   `Date.now()`; any time value is passed in as an argument.
 
-## 5. Commands
+## 5. Integration tests (PostgreSQL)
+
+`tests/integration/prisma-repositories.test.ts` runs the shared contract
+suites in `tests/contract/` against PostgreSQL through Prisma. It is skipped
+unless `TEST_DATABASE_URL` is set, and it empties every table before each
+test, so use a throwaway database, never Neon:
+
+```bash
+docker run -d --name claudex-pg -e POSTGRES_USER=dev -e POSTGRES_PASSWORD=dev \
+  -e POSTGRES_DB=claudex_test -p 127.0.0.1:54329:5432 postgres:16-alpine
+export TEST_DATABASE_URL=postgresql://dev:dev@127.0.0.1:54329/claudex_test
+DATABASE_URL=$TEST_DATABASE_URL npm run db:migrate   # apply prisma/migrations
+npx vitest run tests/integration
+```
+
+CI starts the same kind of database as a service container, so these tests
+always run there and count towards the 70% coverage gate.
+
+## 6. Commands
 
 ```bash
 npm test                                          # all tests once
