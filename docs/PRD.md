@@ -259,3 +259,25 @@ The app layer validates the form or request body with `createTaskRequest`
   last, and `updatedAt` = `deps.now()`. An actor from another team gets
   `ForbiddenError` (`task:comment`); a `versionIndex` with no version fails
   with a `ValidationError` on `versionIndex`. The input task is unchanged.
+
+**Round 10 — admin: members, roles and templates (P3, #37)**
+
+Members are identified by their GitHub login in lower case (the session's
+user id), so an admin can invite someone before their first sign-in; an
+invited user keeps the invited role when they sign in (AC-35 applies only to
+users who are not members yet). The functions are in `src/domain/team/`.
+
+- **AC-38** Given an admin, when they invite a user with a login, a name and
+  the role owner or collaborator, then `inviteMember` returns the member in
+  the admin's team with the login trimmed and in lower case. When that user
+  is already a member, it fails with a `ValidationError` on `userId`. A
+  non-admin gets `ForbiddenError` (`member:add`).
+- **AC-39** Given an admin and a member of their team, when they change the
+  member's role, then `changeMemberRole` returns the member with the new
+  role. An admin cannot change their own role (the team would lose its
+  admin): `ValidationError` on `role`. A non-admin, or an admin of another
+  team, gets `ForbiddenError` (`member:change_role`).
+- **AC-40** Given an admin, when they save a template with a name and items,
+  then `buildTemplate` returns a frozen template in the admin's team with the
+  given id, the trimmed name and the trimmed, non-empty items in order. A
+  non-admin gets `ForbiddenError` (`template:save`).
