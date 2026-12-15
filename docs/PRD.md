@@ -19,6 +19,7 @@ never has to watch agents argue forever.
 | -------------- | ----- | -------------------------------------------------------------------------------------------- |
 | Owner          | Human | Create tasks, set acceptance criteria and the revision cap, give final approval or rejection |
 | Collaborator   | Human | View tasks, results and review feedback; cannot approve or reject                            |
+| Admin          | Human | Manage team members, their roles and shared checklist templates (P3, Section 5)              |
 | Worker agent   | AI    | Produce a result for a task; produce a revised result from review feedback                   |
 | Reviewer agent | AI    | Approve a result, or reject it with written feedback tied to the criteria                    |
 
@@ -189,3 +190,60 @@ All of these were decided in `docs/plans/workflow-state-machine.md` §7.
   approval at that round also leads to `awaiting_human`.
 - The Owner **can** approve a task that reached the cap. AC-08 applies to any
   `awaiting_human` workflow.
+
+## 5. Permissions (P3)
+
+Every request is made by an **actor** (`Actor` in `src/domain/ports.ts`): the
+signed-in user with their `userId`, `teamId` and `role` (owner, collaborator
+or admin), taken from the session. The pure function
+`authorize(actor, action, target)` in `src/domain/auth/` decides whether the
+actor may do the action. `target` is the team the action is about and, for
+task actions, the task's `ownerId`. It returns `true` or `false`; the app
+layer turns `false` into `403 FORBIDDEN` (`docs/API.md`). The allowed roles
+match the route table in `docs/API.md`.
+
+Actions: `task:list`, `task:view`, `task:comment`, `template:list`,
+`task:create`, `task:run_round`, `task:decide`, `member:list`, `member:add`,
+`member:change_role`, `template:save`, `template:delete`.
+
+### 5.1 Acceptance criteria
+
+**Round 6 — permissions (P3, #34)**
+
+- **AC-15** Given an actor of any role in the target's team, when they ask to
+  list tasks, view a task, comment on a task (a comment may suggest a
+  checklist item) or list templates, then `authorize` allows it.
+- **AC-16** Given an actor in the target's team, when they ask to create a
+  task (which includes choosing the agent roles), then `authorize` allows it
+  for an owner or an admin and refuses it for a collaborator.
+- **AC-17** Given an actor in the target's team, when they ask to run a round
+  or to approve / reject a task, then `authorize` allows it only if the
+  actor's `userId` equals the task's `ownerId`. A collaborator, an admin or
+  another owner of the same team is refused, and so is any actor when the
+  target has no `ownerId`.
+- **AC-18** Given an actor in the target's team, when they ask to list, add or
+  change the role of members, or to save or delete a template, then
+  `authorize` allows it for an admin and refuses it for an owner or a
+  collaborator.
+- **AC-19** Given an actor whose `teamId` differs from the target's team, then
+  `authorize` refuses every action, whatever the actor's role and even when
+  the actor's `userId` equals the task's `ownerId`.
+
+`authorize` is pure: it reads only its arguments and changes none of them.
+
+**Round 7 — sign-in (P3, #34)**
+
+Users sign in with GitHub through Auth.js (JWT session; the secrets
+`AUTH_SECRET`, `AUTH_GITHUB_ID` and `AUTH_GITHUB_SECRET` come only from
+server env vars, never `NEXT_PUBLIC_*`). Every request passes through the
+proxy (`src/proxy.ts`), which asks `routeAccess(pathname, signedIn)` in
+`src/infra/auth/` what to do.
+
+- **AC-20** Given a signed-in request, then `routeAccess` returns `allow` for
+  any path. Given a signed-out request, then it returns `allow` for the
+  public paths (the home page `/` and everything under `/api/auth/`, the
+  Auth.js sign-in routes), `unauthorized` for any other path under `/api/`
+  (the proxy answers `401 UNAUTHENTICATED`), and `redirect` for any other
+  page (the proxy sends the user to sign-in and back). A path that only
+  starts with the same letters is not public: `/api/authx` is refused and
+  `/apix` is a page.
