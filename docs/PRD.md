@@ -220,8 +220,12 @@ round)` (AC-21 … AC-26). Every successful step sets `updatedAt` to `now()`.
   `APP_MODE=live`, claude uses the Anthropic provider only if
   `ANTHROPIC_API_KEY` is set and codex uses the OpenAI provider only if
   `OPENAI_API_KEY` is set, otherwise that agent stays on demo. The live
-  providers turn HTTP errors, timeouts and malformed replies into
-  `AgentError`.
+  providers turn HTTP errors, timeouts and malformed replies (including a
+  body that is not the provider's JSON shape, or text that is not a string)
+  into `AgentError`. Their prompts put every untrusted part (task text,
+  checklist items, the result, earlier verdict reasons) inside named tags and
+  escape `<` and `>` inside that content, so content can't close a tag and
+  pose as instructions (found by the security-reviewer agent, #48).
 
 ### 4.4 Resolved questions
 
