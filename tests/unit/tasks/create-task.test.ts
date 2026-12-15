@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ForbiddenError } from "@/domain/auth";
 import { createTask } from "@/domain/tasks";
 import { actor, deps, NOW, validInput } from "./fixtures";
 
@@ -50,5 +51,24 @@ describe("AC-33 owners and admins create a pending task", () => {
     expect(Object.isFrozen(task)).toBe(true);
     expect(Object.isFrozen(task.checklist)).toBe(true);
     expect(input).toEqual(before);
+  });
+});
+
+describe("AC-34 collaborators cannot create tasks", () => {
+  it("AC-34 throws ForbiddenError for task:create", () => {
+    expect(() =>
+      createTask(validInput(), actor("collaborator"), deps()),
+    ).toThrow(ForbiddenError);
+    try {
+      createTask(validInput(), actor("collaborator"), deps());
+    } catch (error) {
+      expect(error).toMatchObject({ action: "task:create" });
+    }
+  });
+
+  it("AC-34 does not ask for a new id", () => {
+    const d = deps();
+    expect(() => createTask(validInput(), actor("collaborator"), d)).toThrow();
+    expect(d.idCalls()).toBe(0);
   });
 });
