@@ -1,4 +1,5 @@
 import type { Actor, RoleMode, Task } from "@/domain/ports";
+import { authorize, ForbiddenError } from "@/domain/auth";
 import { createWorkflow } from "@/domain/workflow";
 
 /** A validated create-task request (same shape as `createTaskRequest`). */
@@ -23,6 +24,9 @@ export function createTask(
   actor: Actor,
   deps: CreateTaskDeps,
 ): Task {
+  if (!authorize(actor, "task:create", { teamId: actor.teamId })) {
+    throw new ForbiddenError("task:create");
+  }
   const now = deps.now();
   return Object.freeze({
     id: deps.newId(),
