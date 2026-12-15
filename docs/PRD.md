@@ -208,6 +208,9 @@ Actions: `task:list`, `task:view`, `task:comment`, `template:list`,
 
 ### 5.1 Acceptance criteria
 
+AC-15 … AC-20 are numbered before the role-rotation ACs (AC-21 … AC-26 in
+§4.3), which were added later.
+
 **Round 6 — permissions (P3, #34)**
 
 - **AC-15** Given an actor of any role in the target's team, when they ask to
