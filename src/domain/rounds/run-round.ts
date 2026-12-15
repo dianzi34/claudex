@@ -1,4 +1,10 @@
-import type { AgentError, AgentProviders, Task, Version } from "@/domain/ports";
+import type {
+  AgentProviders,
+  ItemVerdict,
+  Task,
+  Version,
+} from "@/domain/ports";
+import { AgentError } from "@/domain/ports";
 import { assertNotSelfReview, assignRoles } from "@/domain/roles";
 import {
   InvalidTransitionError,
@@ -49,15 +55,30 @@ async function writeStep(
   const { writer } = assignRoles(task.roleMode, round);
   const last = task.versions.at(-1);
 
-  const { content } = await deps.agents[writer].write({
-    description: workflow.description,
-    checklist: task.checklist,
-    round,
-    previous:
-      round > 0 && last
-        ? { content: last.content, verdicts: last.verdicts ?? [] }
-        : null,
-  });
+  let content: string;
+  try {
+    ({ content } = await deps.agents[writer].write({
+      description: workflow.description,
+      checklist: task.checklist,
+      round,
+      previous:
+        round > 0 && last
+          ? { content: last.content, verdicts: last.verdicts ?? [] }
+          : null,
+    }));
+  } catch (error) {
+    if (!(error instanceof AgentError)) throw error;
+    const message =
+      error.message.trim() === "" ? `${writer} failed` : error.message;
+    return {
+      task: {
+        ...task,
+        workflow: transition(workflow, { type: "WORKER_FAIL", error: message }),
+        updatedAt: deps.now(),
+      },
+      agentError: error,
+    };
+  }
 
   const version: Version = {
     index: round,
@@ -93,12 +114,30 @@ async function reviewStep(
   }
   assertNotSelfReview(latest, reviewer);
 
-  const { verdicts } = await deps.agents[reviewer].review({
-    description: task.workflow.description,
-    checklist: task.checklist,
-    round,
-    content: latest.content,
-  });
+  let verdicts: readonly ItemVerdict[];
+  try {
+    ({ verdicts } = await deps.agents[reviewer].review({
+      description: task.workflow.description,
+      checklist: task.checklist,
+      round,
+      content: latest.content,
+    }));
+  } catch (error) {
+    if (!(error instanceof AgentError)) throw error;
+    return { task, agentError: error };
+  }
+  const matches =
+    verdicts.length === task.checklist.length &&
+    verdicts.every((verdict, i) => verdict.itemId === task.checklist[i]?.id);
+  if (!matches) {
+    return {
+      task,
+      agentError: new AgentError(
+        reviewer,
+        `${reviewer} returned verdicts that do not match the checklist`,
+      ),
+    };
+  }
 
   const failed = verdicts.filter((verdict) => !verdict.pass);
   const workflow =
