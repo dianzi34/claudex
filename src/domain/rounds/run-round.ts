@@ -1,6 +1,10 @@
 import type { AgentError, AgentProviders, Task, Version } from "@/domain/ports";
-import { assignRoles } from "@/domain/roles";
-import { InvalidTransitionError, transition } from "@/domain/workflow";
+import { assertNotSelfReview, assignRoles } from "@/domain/roles";
+import {
+  InvalidTransitionError,
+  ValidationError,
+  transition,
+} from "@/domain/workflow";
 
 export interface RunRoundDeps {
   readonly agents: AgentProviders;
@@ -26,6 +30,9 @@ export async function runRound(
   const state = task.workflow.state;
   if (state === "pending" || state === "generating" || state === "revising") {
     return writeStep(task, deps);
+  }
+  if (state === "in_review") {
+    return reviewStep(task, deps);
   }
   throw new InvalidTransitionError(state, "SUBMIT_RESULT");
 }
@@ -68,6 +75,45 @@ async function writeStep(
         result: content,
       }),
       versions: [...task.versions, version],
+      updatedAt: deps.now(),
+    },
+    agentError: null,
+  };
+}
+
+async function reviewStep(
+  task: Task,
+  deps: RunRoundDeps,
+): Promise<RunRoundResult> {
+  const round = task.workflow.revisionRound;
+  const { reviewer } = assignRoles(task.roleMode, round);
+  const latest = task.versions.at(-1);
+  if (!latest) {
+    throw new ValidationError("versions", "There is no version to review");
+  }
+  assertNotSelfReview(latest, reviewer);
+
+  const { verdicts } = await deps.agents[reviewer].review({
+    description: task.workflow.description,
+    checklist: task.checklist,
+    round,
+    content: latest.content,
+  });
+
+  const failed = verdicts.filter((verdict) => !verdict.pass);
+  const workflow =
+    failed.length === 0
+      ? transition(task.workflow, { type: "REVIEW_APPROVE" })
+      : transition(task.workflow, {
+          type: "REVIEW_REJECT",
+          feedback: failed.map((v) => `${v.itemId}: ${v.reason}`).join("\n"),
+        });
+  const reviewed: Version = { ...latest, reviewer, verdicts: [...verdicts] };
+  return {
+    task: {
+      ...task,
+      workflow,
+      versions: [...task.versions.slice(0, -1), reviewed],
       updatedAt: deps.now(),
     },
     agentError: null,
