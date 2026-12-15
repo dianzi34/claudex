@@ -1,0 +1,130 @@
+// ClaudeX persistence (#44). Mirrors the types in src/domain/ports.ts.
+// The workflow state machine value is stored as JSON; its state is copied to
+// a column so tasks can be filtered by state.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/infra/prisma/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  owner
+  collaborator
+  admin
+}
+
+enum AgentId {
+  claude
+  codex
+}
+
+model User {
+  id          String       @id
+  name        String?
+  email       String?      @unique
+  memberships Membership[]
+  tasks       Task[]
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+}
+
+model Team {
+  id          String              @id
+  name        String
+  memberships Membership[]
+  tasks       Task[]
+  templates   ChecklistTemplate[]
+  createdAt   DateTime            @default(now()) @db.Timestamptz(3)
+}
+
+/// A user's role in one team (Member in ports.ts).
+model Membership {
+  teamId String
+  userId String
+  name   String
+  role   Role
+  team   Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([teamId, userId])
+  @@index([teamId, name])
+}
+
+model Task {
+  id        String    @id
+  teamId    String
+  ownerId   String
+  title     String
+  /// ChecklistItem[]
+  checklist Json
+  /// RoleMode
+  roleMode  Json
+  /// Workflow (state machine value, src/domain/workflow)
+  workflow  Json
+  state     String
+  createdAt DateTime  @db.Timestamptz(3)
+  updatedAt DateTime  @db.Timestamptz(3)
+  team      Team      @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  owner     User      @relation(fields: [ownerId], references: [id])
+  versions  Version[]
+  comments  Comment[]
+
+  @@index([teamId, createdAt(sort: Desc)])
+}
+
+/// One result written by an agent; reviewer and feedback are set once reviewed.
+model Version {
+  id        String     @id @default(cuid())
+  taskId    String
+  index     Int
+  content   String
+  writer    AgentId
+  reviewer  AgentId?
+  /// false until reviewed (verdicts null); true with zero or more feedback rows
+  reviewed  Boolean    @default(false)
+  createdAt DateTime   @db.Timestamptz(3)
+  task      Task       @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  feedback  Feedback[]
+
+  @@unique([taskId, index])
+}
+
+/// The reviewer's verdict on one checklist item (ItemVerdict in ports.ts).
+model Feedback {
+  id        String  @id @default(cuid())
+  versionId String
+  position  Int
+  itemId    String
+  pass      Boolean
+  reason    String
+  version   Version @relation(fields: [versionId], references: [id], onDelete: Cascade)
+
+  @@unique([versionId, position])
+}
+
+model Comment {
+  taskId        String
+  id            String
+  position      Int
+  versionIndex  Int
+  authorId      String
+  body          String
+  suggestedItem String?
+  createdAt     DateTime @db.Timestamptz(3)
+  task          Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@id([taskId, id])
+}
+
+model ChecklistTemplate {
+  id     String   @id
+  teamId String
+  name   String
+  items  String[]
+  team   Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@index([teamId, name])
+}
