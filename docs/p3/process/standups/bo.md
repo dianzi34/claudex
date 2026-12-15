@@ -27,3 +27,18 @@ Two per day (morning, evening) during the 2-day sprints.
   - GitHub MCP fails with "Authorization header is badly formatted"; I need to
     refresh my `GITHUB_PAT`.
   - #44 needs the Neon `DATABASE_URL`, shared privately.
+
+### 2026-12-14 evening
+
+- **Done (since the afternoon entry):**
+  - Opened #58: Prisma 7.10.1 schema, the init migration, and `PrismaTaskRepository` / `PrismaTeamRepository` passing the shared contract suites (10/10) on a local PostgreSQL. I also gave #55's CI a throwaway Postgres service.
+  - Opened #59: `runRound` and the demo / Anthropic / OpenAI providers, AC-27 … AC-32. It's stacked on #54.
+  - Opened #60: the read-only `security-reviewer` sub-agent (OWASP Top 10:2025 + security DoD). Its first run on #59 found 1 Medium and 3 Low; I fixed the Medium and one Low in #59 with red → green.
+  - Opened #61: `docs/OWASP.md`, imported in CLAUDE.md.
+  - Posted the C.L.E.A.R. review on #53. Corrected the "Human review" lines in my PR descriptions to say what actually happened.
+- **Next:** the Sprint 1 retro tonight. Tomorrow: S2 planning (morning), #50 blog post, my reflection, and the Claude Code part of the video.
+- **Blockers:**
+  - My 8 PRs (#54–#61) need Xinyu's review. Merge order: #53 → #55 → #54 → #59 → the rest.
+  - The Neon connection string for #58's Neon check.
+  - Repo secret `CLAUDE_CODE_OAUTH_TOKEN` for the AI review job.
+  - Team decisions from the security review: the `server-only` package and an output-length cap.
