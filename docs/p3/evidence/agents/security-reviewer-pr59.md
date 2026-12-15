@@ -7,7 +7,7 @@ claude -p --agent security-reviewer --max-turns 40 --output-format text \
   "Security review of PR #59 in this repository (branch feat/45-run-round-demo, base feat/43-role-rotation). Changed files: <the 17 files from git diff --name-only>"
 ```
 
-Follow-up: findings 1 and 2 to be fixed in #59 (TBD); 3 (`server-only` package) and 4 need a team decision.
+Follow-up: findings 1 and 2 were fixed in #59 (red `7239897`, green `46e66f8`); 3 (`server-only` package) and 4 need a team decision.
 
 ---
 
