@@ -1,6 +1,7 @@
 # Sprint 2 — Retrospective
 
-Written: 2026-12-15, about 20:10, by Xinyu Li. Bo's points: TBD.
+Written: 2026-12-15, about 20:10, by Xinyu Li. Bo's points added about
+22:40 (drafted with Claude Code from Bo's session; Bo to confirm).
 
 Sprint 2 ran on 12/15 (`sprint-2-planning.md`). The deadline turned out to be
 11:59pm on 12/15, not 12/16, so the sprint was one day. This is the state at
@@ -27,6 +28,12 @@ Goal: "A deployed ClaudeX that a grader can use end to end in demo mode".
 **Result:** every P0 piece exists as a tested PR, and the deploy pipeline
 works (preview deploy green on #73). The end-to-end flow on the production
 URL is **not** proven yet: it needs #59, #64 and the container switch merged.
+
+**Later, by 22:40:** #59, #64, #68, #69, #70, #71, #72, #73 and #58 merged.
+The container now uses Prisma when `DATABASE_URL` is set, and the production
+deploy after #58 applied both migrations to Neon. The AI review job ran for
+real for the first time on #76. #75 and #79 were reviewed and wait for
+Xinyu to merge them.
 
 ## What went well
 
@@ -72,4 +79,45 @@ URL is **not** proven yet: it needs #59, #64 and the container switch merged.
 
 ## Bo's points
 
-TBD (waiting for Bo's input).
+**Went well**
+
+- **Reviews found real bugs, including mine.** `/review-pr` re-ran every red
+  and green commit of #64, #69 and #63. Its Risk row on #69 (members keyed by
+  a GitHub login that can be renamed) led me to a bug in my own Prisma code:
+  template ids were global, so one team's save could overwrite another's. I
+  fixed it red → green the same night (`818b4e4`, `8e29690`).
+- **A review question kept a migration out of production.** Reviewing #73, I
+  asked whether preview and production share one Neon database. They did, so
+  Xinyu changed the deploy to migrate only on `main` (`95bcfc1`) before #58
+  merged. The order #73 → first deploy → #58 → migrations ran as planned.
+- **Hooks earned their place.** The Stop hook refused to end turns three
+  times when my checkout's `node_modules` was stale after a merge; each time
+  `npm ci` fixed it before anything was reported as done.
+- **CI caught what local runs couldn't.** An E2E failure on #58 turned out to
+  be a runner's apt mirror (403), not our code; re-running only that job
+  showed it.
+
+**Didn't go well**
+
+- **I had too many PRs open at once.** Nine of mine were waiting on the
+  evening of 12/15, several stacked. Every merge then re-opened the same
+  conflicts: the AC-range sentence in `CLAUDE.md` and rows in
+  `SUBMISSION.md`.
+- **The same AC numbers, twice.** My #68 and #70 took numbers that Xinyu's
+  #64 and #69 already used, because each session picked "the next free
+  number" from its own branch. Fixed with forward renumbering commits, but
+  it cost two review rounds.
+- **A confident wrong fix.** #71 split the AI-review credentials because
+  Claude was sure an empty key shadowed the token. It didn't help; one local
+  test of the token would have shown that sooner.
+- **Ownership of the container switch was unclear.** The plan said Xinyu,
+  her standup said me. It was done inside #58 only on the last evening.
+
+**Action items**
+
+| Action                                                                    | Owner |
+| ------------------------------------------------------------------------- | ----- |
+| Keep at most three of my PRs open; merge or close before starting more    | Bo    |
+| Hand out AC numbers from one shared list (PRD) when an issue is opened    | Both  |
+| Test a new secret locally before changing CI around it                    | Both  |
+| Name one owner per cross-cutting task (container, SUBMISSION) in the plan | Both  |
