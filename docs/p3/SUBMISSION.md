@@ -176,7 +176,7 @@ flowchart LR
 | GitHub repository with full `.claude/` config (skills, hooks, agents, MCP) | `TODO`                                                                             | Both                        | TBD      |
 | Deployed application (Vercel production URL)                               | `TODO`                                                                             | Xinyu                       | TBD      |
 | CI/CD pipeline, all stages passing                                         | `TODO` Actions run on `main`                                                       | Both                        | TBD      |
-| README with Mermaid architecture diagram                                   | `README.md`                                                                        | Xinyu                       | TBD      |
+| README with Mermaid architecture diagram                                   | `README.md`                                                                        | Bo                          | TBD      |
 | Technical blog post (pair effort; Medium / dev.to / similar)               | draft: [PR #62](https://github.com/dianzi34/claudex/pull/62); published URL `TODO` | Bo (draft) + Xinyu (review) | TBD      |
 | Video demonstration (5–10 min: app + Claude Code workflow)                 | `TODO` — length `mm:ss`                                                            | Xinyu (app) + Bo (workflow) | TBD      |
 | Individual reflection — Xinyu Li (500 words)                               | `docs/p3/reflections/xinyu.md`                                                     | Xinyu                       | TBD      |

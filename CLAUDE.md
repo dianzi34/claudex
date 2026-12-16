@@ -8,7 +8,7 @@ ClaudeX — Claude (Anthropic API) and Codex (OpenAI API) check each other's wor
 
 @docs/PRD.md
 
-The README is unmodified `create-next-app` boilerplate (its `app/page.tsx` path is wrong; source lives under `src/`).
+`README.md` is the public overview: problem, roles, demo mode, the Mermaid architecture diagram, and how to run and test the app. Keep its diagram in sync with the one in `docs/p3/SUBMISSION.md`.
 
 ## Tech stack
 
