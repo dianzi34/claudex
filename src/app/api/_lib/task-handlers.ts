@@ -1,5 +1,6 @@
 import type { z } from "zod";
 import {
+  createCommentRequest,
   createTaskRequest,
   ownerDecisionRequest,
   ERROR_STATUS,
@@ -7,7 +8,7 @@ import {
   type ErrorCode,
 } from "@/contracts";
 import { authorize, type Action } from "@/domain/auth";
-import type { Actor, Task, TaskRepository } from "@/domain/ports";
+import type { Actor, Comment, Task, TaskRepository } from "@/domain/ports";
 import { createTask } from "@/domain/tasks";
 import {
   InvalidTransitionError,
@@ -155,9 +156,36 @@ export async function postDecision(
 
 export async function postComment(
   deps: TaskHandlerDeps,
-  _id: string,
-  _body: unknown,
+  id: string,
+  body: unknown,
 ): Promise<HandlerResult> {
-  if (!deps.actor) return unauthenticated();
-  throw new Error("postComment: not implemented");
+  const { actor } = deps;
+  if (!actor) return unauthenticated();
+  const task = await loadTask(deps, actor, id, "task:comment");
+  if (!isTask(task)) return task;
+  const parsed = createCommentRequest.safeParse(body);
+  if (!parsed.success) return invalid(parsed.error);
+  const { versionIndex, body: text, suggestedItem } = parsed.data;
+  if (!task.versions.some((version) => version.index === versionIndex)) {
+    return fail(
+      "VALIDATION_ERROR",
+      "No version with that index.",
+      "versionIndex",
+    );
+  }
+  const now = deps.now();
+  const comment: Comment = {
+    id: deps.newId(),
+    versionIndex,
+    authorId: actor.userId,
+    body: text,
+    suggestedItem,
+    createdAt: now,
+  };
+  const saved = await deps.tasks.save({
+    ...task,
+    comments: [...task.comments, comment],
+    updatedAt: now,
+  });
+  return { status: 201, body: { task: saved } };
 }
