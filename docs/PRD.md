@@ -257,31 +257,32 @@ changes nothing unless it returns a 2xx status.
 
 **Round 9 — task routes (P3, #65)**
 
-These were first numbered AC-36 … AC-41 (in the early commits of this
-round) and renumbered because #36 already uses AC-36 and AC-37.
+These were first numbered AC-36 … AC-41, then AC-38 … AC-43 (in earlier
+commits of this round), and renumbered because #36 uses AC-36 and AC-37 and
+#37 uses AC-38 … AC-40.
 
-- **AC-38** Given no signed-in actor, when any task handler runs, then it
+- **AC-41** Given no signed-in actor, when any task handler runs, then it
   returns `401 UNAUTHENTICATED`. The handler checks this itself; it does not
   rely on the proxy.
-- **AC-39** Given an actor, when they list tasks, then they get
+- **AC-42** Given an actor, when they list tasks, then they get
   `200 { tasks }` with only their own team's tasks. When they get one task of
   their team, then they get `200 { task }`. A task of another team returns
   `403 FORBIDDEN` and is not returned; an unknown id returns
   `404 NOT_FOUND`.
-- **AC-40** Given an owner or an admin and a body that passes
+- **AC-43** Given an owner or an admin and a body that passes
   `createTaskRequest`, when they create a task, then it is built with
   `createTask`, saved, and returned as `201 { task }`. A collaborator gets
   `403 FORBIDDEN` (checked before the body). A body that fails the schema
   returns `400 VALIDATION_ERROR` with the first failing `field`. In both
   cases nothing is saved.
-- **AC-41** Given the task owner, when they run a round, then exactly one
+- **AC-44** Given the task owner, when they run a round, then exactly one
   `runRound` step runs, the task is saved, and `200 { task }` is returned.
   An `AgentError` returns `502 AGENT_FAILED` and still saves the task (a
   writer failure is recorded as `WORKER_FAIL`, so the round can be retried).
   A task in a state with no agent step returns `409 INVALID_TRANSITION`.
   Anyone other than the task owner gets `403 FORBIDDEN`. (Built after
   `runRound`, #59, is merged.)
-- **AC-42** Given the task owner and a task in `awaiting_human`, when they
+- **AC-45** Given the task owner and a task in `awaiting_human`, when they
   send an `ownerDecisionRequest`, then `approve` moves the task to
   `completed` and `reject` to `rejected` with the reason stored, the task is
   saved with `updatedAt` = `now()`, and `200 { task }` is returned. A body
@@ -289,7 +290,7 @@ round) and renumbered because #36 already uses AC-36 and AC-37.
   `400 VALIDATION_ERROR`; a task in any other state returns
   `409 INVALID_TRANSITION`; anyone other than the task owner gets
   `403 FORBIDDEN`. None of these change the stored task.
-- **AC-43** Given any member of the task's team and a body that passes
+- **AC-46** Given any member of the task's team and a body that passes
   `createCommentRequest`, when they comment, then a comment with a new id,
   the actor as `authorId`, the given `versionIndex`, `body` and
   `suggestedItem`, and `createdAt` = `now()` is appended, the task is saved,

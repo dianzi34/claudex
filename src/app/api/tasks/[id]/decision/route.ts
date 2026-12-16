@@ -5,7 +5,7 @@ import {
 } from "@/app/api/_lib/route-helpers";
 import { postDecision } from "@/app/api/_lib/task-handlers";
 
-/** POST /api/tasks/:id/decision (PRD AC-42). */
+/** POST /api/tasks/:id/decision (PRD AC-45). */
 export async function POST(
   request: Request,
   context: RouteContext<"/api/tasks/[id]/decision">,
