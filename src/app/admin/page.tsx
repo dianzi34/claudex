@@ -86,6 +86,7 @@ async function AdminPanel() {
           action={inviteAction}
           label="Invite member"
           resetOnDone
+          doneMessage="Invited."
           className="flex flex-wrap items-end gap-2"
         >
           <label className="flex flex-col">
@@ -156,6 +157,7 @@ async function AdminPanel() {
           action={saveTemplateAction}
           label="New template"
           resetOnDone
+          doneMessage="Template added."
           className="flex flex-col gap-2 rounded border border-dashed border-gray-300 p-3"
         >
           <h3 className="font-semibold">New template</h3>
