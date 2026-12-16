@@ -159,24 +159,53 @@ jobs:
       pull-requests: write
       issues: write
       id-token: write
-    # `secrets` can't be read in `if:`, so map them into env first.
-    env:
-      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
     steps:
-      - name: Skip notice (no key configured)
-        if: env.ANTHROPIC_API_KEY == '' && env.CLAUDE_CODE_OAUTH_TOKEN == ''
+      # `secrets` can't be read in `if:`, so one step checks them in its own
+      # env. Nothing is exported at job level: an empty ANTHROPIC_API_KEY next
+      # to the OAuth token can break authentication.
+      - name: Check for an AI review key
+        id: key
+        env:
+          HAS_API_KEY: ${{ secrets.ANTHROPIC_API_KEY != '' }}
+          HAS_OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
         run: |
-          echo "AI review configured, not run: neither ANTHROPIC_API_KEY nor CLAUDE_CODE_OAUTH_TOKEN is set." | tee -a "$GITHUB_STEP_SUMMARY"
+          if [ "$HAS_OAUTH" = "true" ]; then
+            echo "auth=oauth" >> "$GITHUB_OUTPUT"
+          elif [ "$HAS_API_KEY" = "true" ]; then
+            echo "auth=api_key" >> "$GITHUB_OUTPUT"
+          else
+            echo "auth=none" >> "$GITHUB_OUTPUT"
+            echo "AI review configured, not run: neither ANTHROPIC_API_KEY nor CLAUDE_CODE_OAUTH_TOKEN is set." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/checkout@v4
-        if: env.ANTHROPIC_API_KEY != '' || env.CLAUDE_CODE_OAUTH_TOKEN != ''
+        if: steps.key.outputs.auth != 'none'
         with:
           fetch-depth: 0
-      - uses: anthropics/claude-code-action@v1
-        if: env.ANTHROPIC_API_KEY != '' || env.CLAUDE_CODE_OAUTH_TOKEN != ''
+      # Two copies of the same step, so the action only ever gets the one
+      # credential that is set (never an empty ANTHROPIC_API_KEY).
+      - name: Claude review (OAuth token)
+        if: steps.key.outputs.auth == 'oauth'
+        uses: anthropics/claude-code-action@v1
         with:
-          anthropic_api_key: ${{ env.ANTHROPIC_API_KEY }}
-          claude_code_oauth_token: ${{ env.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          claude_args: >-
+            --max-turns 15
+            --allowedTools "Read,Grep,Glob,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*)"
+          prompt: |
+            Review pull request #${{ github.event.pull_request.number }} in ${{ github.repository }}
+            with the C.L.E.A.R. framework (Context, Logic, Evidence,
+            Architecture, Risk), following CLAUDE.md and
+            docs/DEFINITION_OF_DONE.md. Check the security acceptance
+            criteria: no secrets, authorize() on every route, zod
+            validation, agent output only through the workflow state
+            machine. Post one summary comment on the PR. Do not push,
+            approve or merge.
+      - name: Claude review (API key)
+        if: steps.key.outputs.auth == 'api_key'
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
           claude_args: >-
             --max-turns 15
