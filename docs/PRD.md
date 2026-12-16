@@ -250,3 +250,31 @@ proxy (`src/proxy.ts`), which asks `routeAccess(pathname, signedIn)` in
   page (the proxy sends the user to sign-in and back). A path that only
   starts with the same letters is not public: `/api/authx` is refused and
   `/apix` is a page.
+
+## 6. Tasks and membership (P3)
+
+### 6.1 Acceptance criteria
+
+**Round 8 — creating a task and joining the team (P3, #35)**
+
+The app layer validates the form or request body with `createTaskRequest`
+(`src/contracts/`), then calls `createTask(input, actor, deps)` in
+`src/domain/tasks/`, which returns the new task for the caller to save.
+`deps` gives the current time and a new id, so the function stays pure.
+
+- **AC-33** Given an owner or an admin and a valid input, when `createTask`
+  runs, then it returns a task with the id from `deps.newId()`, the actor's
+  `teamId`, `ownerId` equal to the actor's `userId`, the given title and role
+  mode, checklist items with ids `item-1`, `item-2`, … in input order, a
+  `pending` workflow whose description, acceptance criteria (the checklist
+  texts) and `maxRevisions` come from the input, no versions, no comments,
+  and `createdAt` = `updatedAt` = `deps.now()`. The returned task is frozen
+  and the input is unchanged.
+- **AC-34** Given a collaborator, when `createTask` runs, then it throws
+  `ForbiddenError` (from `src/domain/auth/`) with `action` set to
+  `task:create`, and it does not call `deps.newId()`.
+- **AC-35** Given a signed-in user who is not yet a member of the team, when
+  they first open the app, then they join it with the role from
+  `roleForNewMember(memberCount)`: `admin` when the team has no members yet,
+  otherwise `collaborator` (least privilege; an admin can promote them, #37).
+  A negative or non-integer count throws a `ValidationError` on `memberCount`.
