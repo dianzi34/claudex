@@ -88,3 +88,23 @@ Two per day (morning, evening) during the 2-day sprints.
   - Who switches the container to Prisma, and where Neon migrations run (#40).
   - The full E2E flow needs #59, the Run button (#64) and AC-41.
   - Repo secret `CLAUDE_CODE_OAUTH_TOKEN`.
+
+### 2026-12-15 night
+
+- **Done (since the evening entry):**
+  - Merged #54, #56 and #57 after Xinyu's re-reviews. On #56 I first fixed her nit: a check that can't run is now reported, but the other checks still decide, so a real type error still blocks.
+  - AI review: #71 splits the job into an OAuth step and an API-key step, so only the credential that is set reaches the action. The OAuth run still failed after 1 turn with $0 cost, so the empty-API-key theory was wrong. The full log hides the error text (`show_full_output` is off), so the likely cause is the token itself.
+  - Reviewed Xinyu's PRs with C.L.E.A.R. Every red and green commit was re-run on its own.
+    - #64: approve with nits.
+    - #67: approve.
+    - #69: approve with nits. The Risk point: members are now keyed by the GitHub login, and a renamed login can be re-registered by someone else.
+  - AC numbers: #68 and #70 still clashed with #69 (AC-38 … AC-40). I renumbered them with forward commits: #68 is now AC-41 … AC-46 and #70 is AC-47. I updated issue #65 and both PRs to match.
+  - #58: the #69 review showed that `saveTemplate` upserted by `id` alone, so another team's save could move a template. Fixed red → green: the contract test failed only on Prisma, and the fix is a composite key `(teamId, id)` plus a new migration. I also merged `main` in; 335 tests pass with PostgreSQL.
+- **Next:**
+  - Send Xinyu the token steps (`claude setup-token`, test it locally, overwrite the secret) and the review list.
+  - Write my reflection, finish the blog TBDs and publish the post, then the Claude Code part of the video and my SUBMISSION rows.
+  - After #59 merges, add AC-44 (rounds) to #68 and the full E2E flow. After #64 merges, have #68 call `decideTask` / `addComment`.
+- **Blockers:**
+  - My 9 open PRs (#58 – #62, #66, #68, #70, #71) are all waiting for Xinyu's review.
+  - The AI review job needs a working `CLAUDE_CODE_OAUTH_TOKEN`.
+  - Who switches the container to Prisma: PLAN, the Sprint 1 retro and the Sprint 2 planning all say Xinyu, but her evening standup says me. I'm asking her.
