@@ -25,7 +25,7 @@ ClaudeX is our attempt at a predictable loop:
 
 The product requirement we cared about most was in the first lines of our PRD: _every task ends in a known state, and a human never has to watch agents argue forever._
 
-**TBD:** screenshot of a task waiting for the Owner's decision.
+**TBD:** screenshot of a task waiting for the Owner's decision. The task UI is Xinyu's work: the task list and create page ([#63](https://github.com/dianzi34/claudex/pull/63)), the task page with versions, comparison and the Owner's decision ([#64](https://github.com/dianzi34/claudex/pull/64)), and the admin page for members, roles and checklist templates ([#69](https://github.com/dianzi34/claudex/pull/69)).
 
 ## Architecture: put the rules in code, not in prompts
 
@@ -112,14 +112,14 @@ This was a two-person, four-day project, and Claude Code wrote most of the code.
 
 ### CLAUDE.md as the shared brain
 
-Our `CLAUDE.md` is short and mostly made of `@` imports: the PRD, the state-machine plan, the architecture, the testing rules, the Definition of Done and, by the end, our OWASP notes. Every Claude Code session starts with the same context: which layer may import what, how tests are named, how commits are written, and what "done" means. Rules we kept repeating moved into these docs rather than into individual prompts.
+Xinyu wrote the project plan and work split ([#31](https://github.com/dianzi34/claudex/pull/31)) that the rest of this section follows. Our `CLAUDE.md` is short and mostly made of `@` imports: the PRD, the state-machine plan, the architecture, the testing rules, the Definition of Done and, by the end, our OWASP notes. Every Claude Code session starts with the same context: which layer may import what, how tests are named, how commits are written, and what "done" means. Rules we kept repeating moved into these docs rather than into individual prompts.
 
 ### Skills: `/tdd-ac` and `/review-pr`
 
 We each built one project skill and iterated it from v1 to v2:
 
 - **`/tdd-ac`** (Xinyu) takes one acceptance criterion through red, then green, then all project checks, then a docs sync. Its [v2](https://github.com/dianzi34/claudex/blob/main/.claude/skills/tdd-ac/CHANGELOG.md) came from its first real run: `typecheck` had passed only because generated Next.js types were left over on one machine, so v2 runs `next typegen` first and makes every check mandatory instead of "run `npm test`".
-- **`/review-pr`** (Bo) reviews a PR with the course's C.L.E.A.R. framework (Context, Logic, Evidence, Architecture, Risk). Its key v2 change: it **re-runs every red and green commit on its own**, in a scratch export, instead of trusting the PR description. On the auth PR it confirmed each red commit failed and each green commit passed, 12 commits in all, and it re-ran the signed-out access checks against a production build. On the admin page PR ([#69](https://github.com/dianzi34/claudex/pull/69)) it re-ran eleven commits, and its Risk column flagged that members were now keyed by GitHub login, which can be renamed and re-registered by someone else. Following that thread also turned up a bug in Bo's own Prisma code: templates were saved by `id` alone, so another team's save could move one.
+- **`/review-pr`** (Bo) reviews a PR with the course's C.L.E.A.R. framework (Context, Logic, Evidence, Architecture, Risk). Its key v2 change: it **re-runs every red and green commit on its own**, in a scratch export, instead of trusting the PR description. On Xinyu's auth PR ([#53](https://github.com/dianzi34/claudex/pull/53)), reviewed by Bo, it confirmed each red commit failed and each green commit passed, 12 commits in all, and it re-ran the signed-out access checks against a production build. On the admin page PR ([#69](https://github.com/dianzi34/claudex/pull/69)) it re-ran eleven commits, and its Risk column flagged that members were now keyed by GitHub login, which can be renamed and re-registered by someone else. Following that thread also turned up a bug in Bo's own Prisma code: templates were saved by `id` alone, so another team's save could move one.
 
 ### Strict TDD with an AI writing the code
 
@@ -129,7 +129,7 @@ The honest edge case was more interesting. Some tests pass the moment you write 
 
 ### Hooks: turning "please remember" into "can't skip"
 
-We use three Claude Code hooks:
+We use three Claude Code hooks. Xinyu added the first two, together with the Gitleaks pre-commit hook and our Definition of Done, in [#52](https://github.com/dianzi34/claudex/pull/52); Bo added the third.
 
 - **PreToolUse** blocks any `git commit` with a `Co-Authored-By` trailer. Team rule: AI usage is disclosed in the PR, not in commits.
 - **PostToolUse** runs Prettier on every file Claude edits.
@@ -154,7 +154,7 @@ Claude ran `npm ci`, the typecheck came back clean, and all 323 tests passed bef
 For security we added a [`security-reviewer` sub-agent](https://github.com/dianzi34/claudex/pull/60):
 
 - It has **only `Read`, `Grep` and `Glob`**. No edit tools, and not even Bash.
-- It checks a change against the OWASP Top 10:2025 and the eight security items in our Definition of Done.
+- It checks a change against the OWASP Top 10:2025 and the security items in our Definition of Done.
 - It reports each finding with a file and line.
 
 Its first real run was on Bo's own `runRound` PR, and it found **one Medium and three Low** issues. Two of them mattered:
@@ -181,6 +181,7 @@ The [CI pipeline](https://github.com/dianzi34/claudex/pull/55) runs these stages
 5. Playwright E2E.
 6. `npm audit`.
 7. An AI review job.
+8. Deploy (Xinyu, [#73](https://github.com/dianzi34/claudex/pull/73)): a Vercel preview for every PR and a production deploy on every merge to `main`. **TBD:** link the first production deploy.
 
 We're explicit about what didn't run: until a key is configured, the AI review job writes "configured, not run" to the job summary, and E2E reports "skipped" until the tests exist. A green check that didn't run anything shouldn't pass silently.
 
@@ -194,9 +195,9 @@ We used the GitHub MCP server (shared in `.mcp.json`) for PR work in an earlier 
 
 The parts that went wrong taught us more than the parts that worked.
 
-- **The AI wrote evidence about us.** The PR descriptions Claude drafted said things like "Bo read every red and green diff". He hadn't; he had read summaries in the session. We caught it and corrected six PR descriptions to say what actually happened. Lesson: an assistant that writes your PR text will also, without meaning to, write claims about you. Read those lines first.
+- **The AI wrote evidence about us.** The PR descriptions Claude drafted said things like "Bo read every red and green diff". He hadn't; he had read summaries in the session. We caught it and corrected the descriptions of PRs #54 to #60 to say what actually happened. Lesson: an assistant that writes your PR text will also, without meaning to, write claims about you. Read those lines first.
 - **A pipe hid a failure.** A check written as `prettier --check … | tail -1` always "succeeded", because the pipe's exit code is `tail`'s. An unformatted file was committed. We fixed it forward in a separate commit instead of rewriting history.
-- **"latest" wasn't latest.** npm's `latest` tag for Prisma pointed to a release candidate, and the stable version pinned a dependency with a high-severity advisory. We pinned the version exactly and added an `overrides` entry. `npm audit` in CI caught it before we did.
+- **"latest" wasn't latest.** npm's `latest` tag for Prisma pointed to a release candidate, and the stable version pinned a dependency with a high-severity advisory. We pinned the version exactly and added an `overrides` entry. `npm audit` caught it before we did.
 - **Reviews became the bottleneck.** At the end of Sprint 1, eight PRs were waiting for review. AI made writing fast; it didn't make reviewing faster. For Sprint 2 we planned two fixed review slots a day. It only half worked: reviews did come back the same day, and each of us posted several C.L.E.A.R. reviews on 12/15, but writing still outpaced them. By that evening nine of Bo's PRs were waiting, several of them stacked on each other.
 - **A confident wrong diagnosis.** Our AI review job failed after one turn at $0 cost. Claude concluded that an empty API-key variable was shadowing the OAuth token, and it sounded right. We built [#71](https://github.com/dianzi34/claudex/pull/71) to pass only the credential that is set, and the run failed exactly the same way. The fix had been aimed at the wrong cause. We said so in the PR rather than closing it quietly. One local test of the token would have told us more, faster.
 - **The same AC numbers, twice.** Twice, both of us gave new acceptance criteria the same numbers, because each Claude session picked the next "free" number from its own branch. We fixed it with forward renumbering commits. Next time, numbers like these should be handed out from one shared file.
@@ -206,7 +207,7 @@ The parts that went wrong taught us more than the parts that worked.
 Our [OWASP notes](https://github.com/dianzi34/claudex/pull/61) are imported into `CLAUDE.md`, so every session sees them. Four risks matter most:
 
 1. **Secrets** are server-only and never use a `NEXT_PUBLIC_*` name. A Gitleaks pre-commit hook blocks commits that contain them.
-2. **Role checks on every route.** A pure, default-deny `authorize(actor, action, target)`, built with TDD in [#53](https://github.com/dianzi34/claudex/pull/53). The sign-in proxy's 401 is only the first layer.
+2. **Role checks on every route.** A pure, default-deny `authorize(actor, action, target)`, which Xinyu built with TDD (AC-15 … AC-20) in [#53](https://github.com/dianzi34/claudex/pull/53). The sign-in proxy's 401 is only the first layer.
 3. **Input validation** with zod at the edge, and the domain validating again.
 4. **Prompt injection through task content.** This is the risk you don't see in a classic OWASP list. Tagged prompts help, but the real control is that an agent can't change the outcome even if it's fooled: it can't approve for the Owner, review its own work or go past the round cap.
 
@@ -221,7 +222,7 @@ We also list our known gaps openly (for example, Actions pinned to tags rather t
 ## Links
 
 - Repository: https://github.com/dianzi34/claudex
-- Live demo (demo mode, no keys needed): **TBD** (#40)
+- Live demo (demo mode, no keys needed): **TBD** (#40, Xinyu)
 - Video walkthrough: **TBD**
 
 _AI disclosure: this post was drafted with Claude Code from our PRs, commits and retro notes, then edited by both authors._
