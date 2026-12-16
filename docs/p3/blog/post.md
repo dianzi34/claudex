@@ -7,7 +7,7 @@ status: draft by Bo Pang, edited by Xinyu Li. Not published yet.
 
 _By Bo Pang and Xinyu Li_
 
-> **Draft note:** items marked **TBD** don't exist yet: the app screenshot and the video. Every other claim links to a real PR, commit, CI run or file in our [public repo](https://github.com/dianzi34/claudex).
+> **Draft note:** the only item marked **TBD** is the video. Every other claim links to a real PR, commit, CI run or file in our [public repo](https://github.com/dianzi34/claudex).
 
 At one point in this project, the security reviewer we had built found a prompt-injection gap in code that Claude Code had written for us about an hour earlier. The reviewer was a Claude Code sub-agent too. That is roughly what this post is about: AI tools are good at producing work, and they are surprisingly good at checking work, as long as the checking isn't left to the same agent that did it, and a human still makes the final call.
 
@@ -25,7 +25,9 @@ ClaudeX is our attempt at a predictable loop:
 
 The product requirement we cared about most was in the first lines of our PRD: _every task ends in a known state, and a human never has to watch agents argue forever._
 
-**TBD:** screenshot of a task waiting for the Owner's decision. The task UI is Xinyu's work: the task list and create page ([#63](https://github.com/dianzi34/claudex/pull/63)), the task page with versions, comparison and the Owner's decision ([#64](https://github.com/dianzi34/claudex/pull/64)), and the admin page for members, roles and checklist templates ([#69](https://github.com/dianzi34/claudex/pull/69)).
+![A task on the live app after the full loop: Claude wrote version 1, Codex failed one checklist item, Codex revised, Claude passed every item, and the Owner approved](images/task-approved.png)
+
+_The full loop on the live app: Claude writes, Codex rejects one item, Codex revises, Claude approves, and the Owner gives the final approval._ The task UI is Xinyu's work: the task list and create page ([#63](https://github.com/dianzi34/claudex/pull/63)), the task page with versions, comparison and the Owner's decision ([#64](https://github.com/dianzi34/claudex/pull/64)), and the admin page for members, roles and checklist templates ([#69](https://github.com/dianzi34/claudex/pull/69)).
 
 ## Architecture: put the rules in code, not in prompts
 
