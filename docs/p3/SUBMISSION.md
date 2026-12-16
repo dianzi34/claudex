@@ -23,10 +23,10 @@ Working with two AI assistants today means copying text between them by hand: on
 
 ## 2. Approval Requirement
 
-| Item                                                                           | Evidence                                                | Status |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------- | ------ |
-| Project idea approved by professor on Slack #projects ≥ 1 week before deadline | Proposal text + approval screenshot / permalink: `TODO` | TBD    |
-| Date posted / date approved                                                    | `TODO`                                                  | TBD    |
+| Item                                                                           | Evidence                                                                                                                   | Status |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Project idea approved by professor on Slack #projects ≥ 1 week before deadline | Professor's approval in #projects: [Slack message](https://aicodingneusj.slack.com/archives/C0C0GR6048K/p1796852930004049) | ✅     |
+| Date posted / date approved                                                    | Approval message posted 2026-12-09 (Slack timestamp)                                                                       | ✅     |
 
 ## 3. Functional Requirements
 
@@ -35,7 +35,7 @@ Working with two AI assistants today means copying text between them by hand: on
 | Production-ready application solving a real problem | [README](https://github.com/dianzi34/claudex#readme) + live app https://claudex-pi.vercel.app: GitHub sign-in, role checks on every route, PostgreSQL (Neon) via Prisma, demo agents by default; deployed by CI on every merge to `main`                                                                                                                                    | Both  | ✅                          |
 | 2+ user roles or distinct feature areas             | Owner / Collaborator / Admin: `authorize()` in `src/domain/auth/authorize.ts` (AC-15 … AC-19, #53); owner-only decide on `/tasks/[id]` (#64); admin-only `/admin` for members, roles and templates (#69)                                                                                                                                                                    | Xinyu | ✅                          |
 | Real-world use case (new idea)                      | Two AI agents check each other's work against the Owner's checklist, revisions are capped and a human approves: PRD §1 (`docs/PRD.md`) and the README; approval message link `TODO`                                                                                                                                                                                         | Both  | TBD (approval message link) |
-| Portfolio/interview-worthy quality                  | `TODO` (screenshots)                                                                                                                                                                                                                                                                                                                                                        | Xinyu | TBD                         |
+| Portfolio/interview-worthy quality                  | Screenshot of an approved task on production: [`task-approved.png`](blog/images/task-approved.png); full flow on production: [`full-flow-2026-12-15.pdf`](evidence/prod/full-flow-2026-12-15.pdf); polished UI in [#83](https://github.com/dianzi34/claudex/pull/83)                                                                                                        | Xinyu | TBD                         |
 | Deployed and accessible via public URL              | https://claudex-pi.vercel.app: first production deploy [run 49732780353](https://github.com/dianzi34/claudex/actions/runs/49732780353); GitHub sign-in checked on production (Xinyu, 12/15 22:15); full flow on production with Postgres (create → write → review → revise → review → Owner approves): [`full-flow-2026-12-15.pdf`](evidence/prod/full-flow-2026-12-15.pdf) | Xinyu | ✅                          |
 
 ## 4. Technical Requirements
@@ -53,7 +53,18 @@ Architecture diagram (Mermaid, also in README):
 
 ```mermaid
 flowchart LR
-  TODO[Replace with: Browser → Next.js app → domain → ports → Postgres / Demo, Anthropic, OpenAI providers]
+  browser["Browser"] --> proxy["Next.js proxy<br/>(sign-in check)"]
+  proxy --> app["Next.js app<br/>pages + API routes"]
+  app --> contracts["contracts<br/>zod request schemas"]
+  app --> domain["domain<br/>workflow state machine,<br/>authorize, assignRoles, runRound"]
+  domain --> ports["ports<br/>TaskRepository, TeamRepository,<br/>AgentProvider"]
+  container["infra/container.ts<br/>picks the implementations"] -.-> ports
+  ports --> memory["In-memory repositories<br/>(tests, demo)"]
+  ports --> prisma["Prisma repositories"]
+  prisma --> pg[("PostgreSQL<br/>Neon in production")]
+  ports --> demo["Demo agents"]
+  ports --> anthropic["Anthropic API<br/>(Claude)"]
+  ports --> openai["OpenAI API<br/>(Codex)"]
 ```
 
 ### 4.2 Claude Code Mastery
