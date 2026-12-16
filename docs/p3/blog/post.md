@@ -1,6 +1,6 @@
 ---
 title: "Two AIs, one checklist: building ClaudeX with Claude Code"
-status: draft by Bo Pang, edited by Xinyu Li. Not published yet.
+status: published on dev.to (https://dev.to/suprcp/two-ais-one-checklist-building-claudex-with-claude-code-2o8m)
 ---
 
 # Two AIs, one checklist: building ClaudeX with Claude Code
