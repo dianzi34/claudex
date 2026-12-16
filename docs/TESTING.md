@@ -1,8 +1,9 @@
 # ClaudeX — Testing Strategy
 
-Applies to all domain code, starting with the workflow state machine
-(`src/domain/workflow/`, PRD §4). Acceptance criteria (AC-01 … AC-14) are
-defined in `docs/PRD.md` §4.3.
+Applies to all domain code: the workflow state machine
+(`src/domain/workflow/`, PRD §4, AC-01 … AC-14 in §4.3), role rotation
+(`src/domain/roles/`, AC-21 … AC-26, also in §4.3) and the permission check
+(`src/domain/auth/`, PRD Section 5, AC-15 … AC-19 in §5.1).
 
 ## 1. TDD cycle
 
@@ -40,14 +41,18 @@ No AI attribution trailers in commits (see `CLAUDE.md`).
 ## 3. Where tests live and how they are named
 
 - Tests live under `tests/unit/`, in a folder that mirrors the source folder
-  below `src/domain/`: `src/domain/workflow/` → `tests/unit/workflow/`.
+  below `src/domain/`: `src/domain/workflow/` → `tests/unit/workflow/`,
+  `src/domain/roles/` → `tests/unit/roles/`, `src/domain/auth/` →
+  `tests/unit/auth/`.
 - Inside that folder, test files are split by behaviour, not one test file
   per source file. Each file covers one group of ACs from a single TDD round.
   For the workflow (plan §6) the files are `create-workflow.test.ts`,
   `generation.test.ts`, `review.test.ts`, `owner-approval.test.ts`,
   `revision-cap.test.ts`, `owner-rejection.test.ts`,
   `invalid-transitions.test.ts`, `transition-history.test.ts` and
-  `worker-failure.test.ts`.
+  `worker-failure.test.ts`. Permissions (AC-15 … AC-19) are in
+  `tests/unit/auth/authorize.test.ts`, one `describe` per AC, with helpers in
+  `tests/unit/auth/fixtures.ts`.
 - Shared helpers (`validInput()`, `workflowIn(state, opts)`) live in
   `tests/unit/workflow/fixtures.ts`. It isn't a `*.test.ts` file, so Vitest
   doesn't run it as a test.
@@ -100,7 +105,8 @@ expect(workflow).toEqual(before);
 
 - **Properties.** An invariant that must hold for every input (AC-24:
   the writer never reviews its own work) is checked with `fast-check`
-  (dev dependency) in the same `tests/unit/` folder, with bounded inputs.
+  (dev dependency) in `tests/unit/roles/role-properties.test.ts`, with
+  bounded inputs.
 - **Determinism.** Domain tests use no timers, network, randomness or
   `Date.now()`; any time value is passed in as an argument.
 
