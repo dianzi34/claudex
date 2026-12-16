@@ -1,6 +1,13 @@
-import { ERROR_STATUS, errorBody, type ErrorCode } from "@/contracts";
+import type { z } from "zod";
+import {
+  createTaskRequest,
+  ERROR_STATUS,
+  errorBody,
+  type ErrorCode,
+} from "@/contracts";
 import { authorize, type Action } from "@/domain/auth";
 import type { Actor, Task, TaskRepository } from "@/domain/ports";
+import { createTask } from "@/domain/tasks";
 
 /**
  * Framework-free handlers for the task routes (docs/API.md, PRD Section 7).
@@ -24,6 +31,17 @@ export interface HandlerResult {
 
 function fail(code: ErrorCode, message: string, field?: string): HandlerResult {
   return { status: ERROR_STATUS[code], body: errorBody(code, message, field) };
+}
+
+/** 400 with the first failing field (top-level key), as in docs/API.md. */
+function invalid(error: z.ZodError): HandlerResult {
+  const issue = error.issues[0];
+  const field = issue?.path[0];
+  return fail(
+    "VALIDATION_ERROR",
+    issue?.message ?? "Invalid request body.",
+    field === undefined ? undefined : String(field),
+  );
 }
 
 const unauthenticated = () => fail("UNAUTHENTICATED", "Sign in first.");
@@ -76,10 +94,17 @@ export async function getTask(
 
 export async function postTask(
   deps: TaskHandlerDeps,
-  _body: unknown,
+  body: unknown,
 ): Promise<HandlerResult> {
-  if (!deps.actor) return unauthenticated();
-  throw new Error("postTask: not implemented");
+  const { actor } = deps;
+  if (!actor) return unauthenticated();
+  if (!authorize(actor, "task:create", { teamId: actor.teamId })) {
+    return forbidden();
+  }
+  const parsed = createTaskRequest.safeParse(body);
+  if (!parsed.success) return invalid(parsed.error);
+  const task = createTask(parsed.data, actor, deps);
+  return { status: 201, body: { task: await deps.tasks.save(task) } };
 }
 
 export async function postDecision(
