@@ -95,10 +95,10 @@ flowchart LR
 
 #### 4.2.5 Agents (W12–W13) — min 1
 
-| Agent                       | Type (sub-agent / team / Agent SDK in app)                                                               | Location                              | Evidence of use (log / PR / screenshot)                                                                                                       | Owner | Status          |
-| --------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----- | --------------- |
-| security-reviewer           | sub-agent                                                                                                | `.claude/agents/security-reviewer.md` | [run on PR #59](evidence/agents/security-reviewer-pr59.md) (1 Medium, 3 Low) — added by [PR #60](https://github.com/dianzi34/claudex/pull/60) | Bo    | In review (#60) |
-| (not used) Agent SDK in app | no SDK tokens provided; app uses demo/Anthropic/OpenAI providers instead — not claimed as an Agents item | —                                     | —                                                                                                                                             | —     | n/a             |
+| Agent                       | Type (sub-agent / team / Agent SDK in app)                                                               | Location                              | Evidence of use (log / PR / screenshot)                                                                                                       | Owner | Status   |
+| --------------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ----- | -------- |
+| security-reviewer           | sub-agent                                                                                                | `.claude/agents/security-reviewer.md` | [run on PR #59](evidence/agents/security-reviewer-pr59.md) (1 Medium, 3 Low) — added by [PR #60](https://github.com/dianzi34/claudex/pull/60) | Bo    | ✅ (#60) |
+| (not used) Agent SDK in app | no SDK tokens provided; app uses demo/Anthropic/OpenAI providers instead — not claimed as an Agents item | —                                     | —                                                                                                                                             | —     | n/a      |
 
 #### 4.2.6 Parallel Development (W12)
 
@@ -123,7 +123,7 @@ flowchart LR
 | ----------------------------------------------------- | ------------------------------------------ | ------------------------------------------ | --------------- | --------------- |
 | Role rotation AC-21 (#54, Bo)                         | `a2a7a74`                                  | `89c1ebf`                                  | —               | ✅ on `main`    |
 | Role rotation AC-22, AC-23, AC-25, AC-26 (#54, Bo)    | `3b59aec`, `481854a`, `b6ed385`, `9681f62` | `5ef2d2a`, `6a9c2bd`, `aa89a53`, `e2f9e12` | —               | ✅ on `main`    |
-| runRound AC-27, AC-28, AC-30, AC-32 (#59, Bo)         | `4e5c5d3`, `ac14b3a`, `f7c6265`, `5965f1b` | `a791fd4`, `44ae5b9`, `926c963`, `df7257e` | —               | In review (#59) |
+| runRound AC-27, AC-28, AC-30, AC-32 (#59, Bo)         | `4e5c5d3`, `ac14b3a`, `f7c6265`, `5965f1b` | `a791fd4`, `44ae5b9`, `926c963`, `df7257e` | —               | ✅ (#59)        |
 | Prisma repositories + per-team template ids (#58, Bo) | `a170b25`, `818b4e4`                       | `9faad43`, `8e29690`                       | —               | In review (#58) |
 | Xinyu's features                                      | `TODO`                                     |                                            |                 | TBD             |
 
@@ -148,13 +148,13 @@ flowchart LR
 
 #### 4.2.10 Security (W14) — min 4 gates
 
-| Gate                                                  | Evidence                                                                                                                                                                                                      | Owner | Status          |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | --------------- |
-| Pre-commit secrets detection (Gitleaks or equivalent) | `.githooks/pre-commit` + [`docs/SECURITY_SETUP.md`](../SECURITY_SETUP.md); blocked fake token: [`gitleaks-pre-commit-blocked.txt`](evidence/hooks/gitleaks-pre-commit-blocked.txt) (captured by Xinyu in #52) | Bo    | ✅              |
-| Dependency scanning (`npm audit` in CI)               | [CI job 6 on `main`](https://github.com/dianzi34/claudex/actions/runs/49696512497/job/153083106093) (fails on high or critical)                                                                               | Bo    | ✅              |
-| SAST tool or security-focused sub-agent               | `.claude/agents/security-reviewer.md` + [sample output](evidence/agents/security-reviewer-pr59.md) ([PR #60](https://github.com/dianzi34/claudex/pull/60))                                                    | Bo    | In review (#60) |
-| Security acceptance criteria in Definition of Done    | file path + section                                                                                                                                                                                           | Xinyu | TBD             |
-| OWASP Top 10 awareness documented in CLAUDE.md        | `docs/OWASP.md`, imported by `@docs/OWASP.md` in CLAUDE.md ([PR #61](https://github.com/dianzi34/claudex/pull/61))                                                                                            | Bo    | In review (#61) |
+| Gate                                                  | Evidence                                                                                                                                                                                                      | Owner | Status   |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | -------- |
+| Pre-commit secrets detection (Gitleaks or equivalent) | `.githooks/pre-commit` + [`docs/SECURITY_SETUP.md`](../SECURITY_SETUP.md); blocked fake token: [`gitleaks-pre-commit-blocked.txt`](evidence/hooks/gitleaks-pre-commit-blocked.txt) (captured by Xinyu in #52) | Bo    | ✅       |
+| Dependency scanning (`npm audit` in CI)               | [CI job 6 on `main`](https://github.com/dianzi34/claudex/actions/runs/49696512497/job/153083106093) (fails on high or critical)                                                                               | Bo    | ✅       |
+| SAST tool or security-focused sub-agent               | `.claude/agents/security-reviewer.md` + [sample output](evidence/agents/security-reviewer-pr59.md) ([PR #60](https://github.com/dianzi34/claudex/pull/60))                                                    | Bo    | ✅ (#60) |
+| Security acceptance criteria in Definition of Done    | file path + section                                                                                                                                                                                           | Xinyu | TBD      |
+| OWASP Top 10 awareness documented in CLAUDE.md        | `docs/OWASP.md`, imported by `@docs/OWASP.md` in CLAUDE.md ([PR #61](https://github.com/dianzi34/claudex/pull/61))                                                                                            | Bo    | ✅ (#61) |
 
 ## 5. Pair Process
 
