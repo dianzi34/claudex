@@ -179,6 +179,55 @@ those numbers.
   with the other agent it returns nothing. In both cases the version is
   unchanged.
 
+**Running a round (P3, #45)**
+
+`runRound(task, deps)` in `src/domain/rounds/` performs **one** agent step for
+a task and returns the updated task plus the agent error, if there was one
+(the caller saves the task). `deps` holds the two `AgentProvider`s and a
+`now()` clock; the function does no other I/O. The round is
+`workflow.revisionRound`, and roles come from `assignRoles(task.roleMode,
+round)` (AC-21 … AC-26). Every successful step sets `updatedAt` to `now()`.
+
+- **AC-27** Given a task in `pending`, `generating` or `revising`, when
+  `runRound` is called, then the round's writer is called exactly once (with
+  the previous version's content and verdicts when `round > 0`), a version
+  `{ index: round, content, writer, reviewer: null, verdicts: null }` is
+  appended, and the workflow gets `SUBMIT_RESULT` (after `START_GENERATION`
+  when it was `pending`).
+- **AC-28** Given a task in `in_review`, when `runRound` is called, then the
+  round's reviewer (never the latest version's writer) is called exactly
+  once, the latest version stores the reviewer and the verdicts, and the
+  workflow gets `REVIEW_APPROVE` when every item passes, otherwise
+  `REVIEW_REJECT` with feedback listing each failed item and its reason.
+- **AC-29** Given a new task with the demo providers, `alternate` mode with
+  `first = "claude"` and the default round limit, when `runRound` is called
+  four times, then the task is in `awaiting_human` with two versions: claude
+  wrote version 0 and codex reviewed it, codex wrote version 1 and claude
+  reviewed it. The result is the same on every run.
+- **AC-30** Given a writer that throws `AgentError`, when `runRound` is
+  called, then the workflow records `WORKER_FAIL` with the error message, no
+  version is added, the error is returned, and a later `runRound` retries the
+  write. Given a reviewer that throws `AgentError` or returns a verdict list
+  that does not match the checklist, then the task is unchanged, an
+  `AgentError` is returned, and a later `runRound` retries the review.
+- **AC-31** Given a reviewer that always rejects and a round limit of N, when
+  `runRound` is called until the task stops, then it is in `awaiting_human`
+  with `reachedCap` true, `revisionRound` N and N + 1 versions. Given a task
+  in `awaiting_human`, `completed` or `rejected`, when `runRound` is called,
+  then it fails with an invalid-transition error and no agent is called, so
+  an agent can never approve or reject on the Owner's behalf.
+- **AC-32** Given the environment, when the agent providers are selected,
+  then both agents use the demo provider unless `APP_MODE=live`; with
+  `APP_MODE=live`, claude uses the Anthropic provider only if
+  `ANTHROPIC_API_KEY` is set and codex uses the OpenAI provider only if
+  `OPENAI_API_KEY` is set, otherwise that agent stays on demo. The live
+  providers turn HTTP errors, timeouts and malformed replies (including a
+  body that is not the provider's JSON shape, or text that is not a string)
+  into `AgentError`. Their prompts put every untrusted part (task text,
+  checklist items, the result, earlier verdict reasons) inside named tags and
+  escape `<` and `>` inside that content, so content can't close a tag and
+  pose as instructions (found by the security-reviewer agent, #48).
+
 ### 4.4 Resolved questions
 
 All of these were decided in `docs/plans/workflow-state-machine.md` §7.
@@ -279,6 +328,45 @@ The app layer validates the form or request body with `createTaskRequest`
   otherwise `collaborator` (least privilege; an admin can promote them, #37).
   A negative or non-integer count throws a `ValidationError` on `memberCount`.
 
+**Round 9 — owner decision and comments (P3, #36)**
+
+- **AC-36** Given a task in `awaiting_human` and its owner (the actor whose
+  `userId` equals the task's `ownerId`, in the same team), when they approve,
+  then `decideTask` returns the task in `completed`; when they reject with a
+  reason, then it returns the task in `rejected` with that reason. In both
+  cases `updatedAt` = `deps.now()` and the input task is unchanged. Any other
+  actor gets `ForbiddenError` (`task:decide`); a blank reason or a task in
+  another state fails as in AC-10 / AC-11.
+- **AC-37** Given a member of the task's team, when they comment on an
+  existing version, then `addComment` returns the task with one more comment
+  (`id` from `deps.newId()`, `authorId` = actor's `userId`, the body, the
+  optional suggested checklist item, `createdAt` = `deps.now()`), appended
+  last, and `updatedAt` = `deps.now()`. An actor from another team gets
+  `ForbiddenError` (`task:comment`); a `versionIndex` with no version fails
+  with a `ValidationError` on `versionIndex`. The input task is unchanged.
+
+**Round 10 — admin: members, roles and templates (P3, #37)**
+
+Members are identified by their GitHub login in lower case (the session's
+user id), so an admin can invite someone before their first sign-in; an
+invited user keeps the invited role when they sign in (AC-35 applies only to
+users who are not members yet). The functions are in `src/domain/team/`.
+
+- **AC-38** Given an admin, when they invite a user with a login, a name and
+  the role owner or collaborator, then `inviteMember` returns the member in
+  the admin's team with the login trimmed and in lower case. When that user
+  is already a member, it fails with a `ValidationError` on `userId`. A
+  non-admin gets `ForbiddenError` (`member:add`).
+- **AC-39** Given an admin and a member of their team, when they change the
+  member's role, then `changeMemberRole` returns the member with the new
+  role. An admin cannot change their own role (the team would lose its
+  admin): `ValidationError` on `role`. A non-admin, or an admin of another
+  team, gets `ForbiddenError` (`member:change_role`).
+- **AC-40** Given an admin, when they save a template with a name and items,
+  then `buildTemplate` returns a frozen template in the admin's team with the
+  given id, the trimmed name and the trimmed, non-empty items in order. A
+  non-admin gets `ForbiddenError` (`template:save`).
+
 ## 7. Task API routes (P3, #65)
 
 The task routes in `docs/API.md` are thin: each one resolves the actor from
@@ -291,7 +379,7 @@ changes nothing unless it returns a 2xx status.
 
 ### 7.1 Acceptance criteria
 
-**Round 9 — task routes (P3, #65)**
+**Round 11 — task routes (P3, #65)**
 
 These were first numbered AC-36 … AC-41, then AC-38 … AC-43 (in earlier
 commits of this round), and renumbered because #36 uses AC-36 and AC-37 and
