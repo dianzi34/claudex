@@ -76,6 +76,17 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-typecheck-test.mjs\"",
+            "timeout": 180
+          }
+        ]
+      }
     ]
   }
 }
