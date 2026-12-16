@@ -74,3 +74,17 @@ Two per day (morning, evening) during the 2-day sprints.
   - Who switches the container to Prisma, and where Neon migrations run (#40?).
   - #65 depends on #35.
   - Repo secret `CLAUDE_CODE_OAUTH_TOKEN`, so the AI review job can run for real.
+
+### 2026-12-15 evening
+
+- **Done (since the afternoon entry):**
+  - #42: opened #66, the README (problem, roles, demo mode, Mermaid architecture diagram, run and test steps). The same diagram replaces the TODO in SUBMISSION.
+  - Posted a C.L.E.A.R. review on Xinyu's #63 (approve with nits). Must-fixes: retarget to `main`, and don't deploy on the in-memory team repository, because "first member is admin" would hand out admin on every fresh instance.
+  - #65: opened #68, the task API routes (list, get, create, decision, comments), each AC red → green, stacked on #63. Its ACs clashed with #64's AC-36/37, so I renumbered mine to AC-38 … AC-43 with a forward commit and updated issue #65.
+  - #38: opened #70, Playwright E2E stacked on #64, with a test-only sign-in. The gate is AC-44, red → green; it is never on with `VERCEL` set or in live mode, and I checked that on a real server. The spec (sign in → create task → open it) passed 3 times in a row.
+- **Next:** send Xinyu the review list and the AC-number note; blog TBDs; reflection; the Claude Code part of the video; then AC-41 (rounds) and the full E2E flow once #59 and the Run button are in.
+- **Blockers:**
+  - None of my 11 open PRs is approved yet; #54 → #59 is the path to rounds.
+  - Who switches the container to Prisma, and where Neon migrations run (#40).
+  - The full E2E flow needs #59, the Run button (#64) and AC-41.
+  - Repo secret `CLAUDE_CODE_OAUTH_TOKEN`.
