@@ -32,9 +32,17 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   providers,
   session: { strategy: "jwt" },
   callbacks: {
-    // Expose the stable GitHub user id (JWT `sub`) as session.user.id.
+    // Members are keyed by GitHub login (lower case), so admins can invite
+    // someone by username before their first sign-in (PRD Section 6, #37).
+    jwt({ token, profile }) {
+      if (profile && typeof profile.login === "string") {
+        token.login = profile.login.toLowerCase();
+      }
+      return token;
+    },
     session({ session, token }) {
-      if (token.sub && session.user) session.user.id = token.sub;
+      const id = typeof token.login === "string" ? token.login : token.sub;
+      if (id && session.user) session.user.id = id;
       return session;
     },
   },

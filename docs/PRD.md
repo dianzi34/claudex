@@ -146,6 +146,88 @@ rounds. The design, API and test layout are in
   fails with an invalid-transition error. In both cases the workflow is
   unchanged. There is no retry cap yet.
 
+**Agent role rotation (P3, #43)**
+
+Two agents (`AgentId = "claude" | "codex"`, `src/domain/ports.ts`) share the
+work: in each round one writes and the other reviews. The task's `RoleMode`
+is either `fixed` (the same writer and reviewer every round) or `alternate`
+(`first` writes in round 0, and the two swap every round). The pure function
+`assignRoles(mode, round)` in `src/domain/roles/` returns
+`{ writer, reviewer }`. `round` is the version index: 0 is the first version,
+1 the first revision, and so on (aligned with `revisionRound`). The mode is
+checked before the round. These were drafted as AC-15 … AC-20 in
+`docs/p3/PLAN.md` §10 and renumbered because the permission ACs (#34) use
+those numbers.
+
+- **AC-21** Given `fixed` mode with different `writer` and `reviewer`, when
+  `assignRoles` is called with any valid `round`, then it returns the
+  configured pair.
+- **AC-22** Given `fixed` mode with `writer === reviewer`, when `assignRoles`
+  is called, then it fails with a validation error (`field: "reviewer"`).
+- **AC-23** Given `alternate` mode with `first = "claude"`, then in round 0
+  claude writes and codex reviews, in round 1 codex writes and claude
+  reviews, and round 2 is the same as round 0. The same holds with
+  `first = "codex"`, starting from codex.
+- **AC-24** (property, checked with fast-check) Given any valid mode and any
+  `round` from 0 to 1000, then the writer and the reviewer differ.
+- **AC-25** Given a `round` that is negative, fractional, `NaN` or
+  `Infinity`, when `assignRoles` is called, then it fails with a validation
+  error (`field: "round"`).
+- **AC-26** Given a version with a recorded writer, when
+  `assertNotSelfReview(version, reviewer)` is called with that same agent as
+  the reviewer, then it fails with a validation error (`field: "reviewer"`);
+  with the other agent it returns nothing. In both cases the version is
+  unchanged.
+
+**Running a round (P3, #45)**
+
+`runRound(task, deps)` in `src/domain/rounds/` performs **one** agent step for
+a task and returns the updated task plus the agent error, if there was one
+(the caller saves the task). `deps` holds the two `AgentProvider`s and a
+`now()` clock; the function does no other I/O. The round is
+`workflow.revisionRound`, and roles come from `assignRoles(task.roleMode,
+round)` (AC-21 … AC-26). Every successful step sets `updatedAt` to `now()`.
+
+- **AC-27** Given a task in `pending`, `generating` or `revising`, when
+  `runRound` is called, then the round's writer is called exactly once (with
+  the previous version's content and verdicts when `round > 0`), a version
+  `{ index: round, content, writer, reviewer: null, verdicts: null }` is
+  appended, and the workflow gets `SUBMIT_RESULT` (after `START_GENERATION`
+  when it was `pending`).
+- **AC-28** Given a task in `in_review`, when `runRound` is called, then the
+  round's reviewer (never the latest version's writer) is called exactly
+  once, the latest version stores the reviewer and the verdicts, and the
+  workflow gets `REVIEW_APPROVE` when every item passes, otherwise
+  `REVIEW_REJECT` with feedback listing each failed item and its reason.
+- **AC-29** Given a new task with the demo providers, `alternate` mode with
+  `first = "claude"` and the default round limit, when `runRound` is called
+  four times, then the task is in `awaiting_human` with two versions: claude
+  wrote version 0 and codex reviewed it, codex wrote version 1 and claude
+  reviewed it. The result is the same on every run.
+- **AC-30** Given a writer that throws `AgentError`, when `runRound` is
+  called, then the workflow records `WORKER_FAIL` with the error message, no
+  version is added, the error is returned, and a later `runRound` retries the
+  write. Given a reviewer that throws `AgentError` or returns a verdict list
+  that does not match the checklist, then the task is unchanged, an
+  `AgentError` is returned, and a later `runRound` retries the review.
+- **AC-31** Given a reviewer that always rejects and a round limit of N, when
+  `runRound` is called until the task stops, then it is in `awaiting_human`
+  with `reachedCap` true, `revisionRound` N and N + 1 versions. Given a task
+  in `awaiting_human`, `completed` or `rejected`, when `runRound` is called,
+  then it fails with an invalid-transition error and no agent is called, so
+  an agent can never approve or reject on the Owner's behalf.
+- **AC-32** Given the environment, when the agent providers are selected,
+  then both agents use the demo provider unless `APP_MODE=live`; with
+  `APP_MODE=live`, claude uses the Anthropic provider only if
+  `ANTHROPIC_API_KEY` is set and codex uses the OpenAI provider only if
+  `OPENAI_API_KEY` is set, otherwise that agent stays on demo. The live
+  providers turn HTTP errors, timeouts and malformed replies (including a
+  body that is not the provider's JSON shape, or text that is not a string)
+  into `AgentError`. Their prompts put every untrusted part (task text,
+  checklist items, the result, earlier verdict reasons) inside named tags and
+  escape `<` and `>` inside that content, so content can't close a tag and
+  pose as instructions (found by the security-reviewer agent, #48).
+
 ### 4.4 Resolved questions
 
 All of these were decided in `docs/plans/workflow-state-machine.md` §7.
@@ -174,6 +256,9 @@ Actions: `task:list`, `task:view`, `task:comment`, `template:list`,
 `member:change_role`, `template:save`, `template:delete`.
 
 ### 5.1 Acceptance criteria
+
+AC-15 … AC-20 are numbered before the role-rotation ACs (AC-21 … AC-26 in
+§4.3), which were added later.
 
 **Round 6 — permissions (P3, #34)**
 
@@ -260,6 +345,28 @@ The app layer validates the form or request body with `createTaskRequest`
   `ForbiddenError` (`task:comment`); a `versionIndex` with no version fails
   with a `ValidationError` on `versionIndex`. The input task is unchanged.
 
+**Round 10 — admin: members, roles and templates (P3, #37)**
+
+Members are identified by their GitHub login in lower case (the session's
+user id), so an admin can invite someone before their first sign-in; an
+invited user keeps the invited role when they sign in (AC-35 applies only to
+users who are not members yet). The functions are in `src/domain/team/`.
+
+- **AC-38** Given an admin, when they invite a user with a login, a name and
+  the role owner or collaborator, then `inviteMember` returns the member in
+  the admin's team with the login trimmed and in lower case. When that user
+  is already a member, it fails with a `ValidationError` on `userId`. A
+  non-admin gets `ForbiddenError` (`member:add`).
+- **AC-39** Given an admin and a member of their team, when they change the
+  member's role, then `changeMemberRole` returns the member with the new
+  role. An admin cannot change their own role (the team would lose its
+  admin): `ValidationError` on `role`. A non-admin, or an admin of another
+  team, gets `ForbiddenError` (`member:change_role`).
+- **AC-40** Given an admin, when they save a template with a name and items,
+  then `buildTemplate` returns a frozen template in the admin's team with the
+  given id, the trimmed name and the trimmed, non-empty items in order. A
+  non-admin gets `ForbiddenError` (`template:save`).
+
 ## 8. Test-only sign-in for E2E (P3, #38)
 
 GitHub OAuth can't run in a headless browser, so the Playwright tests sign in
@@ -270,7 +377,7 @@ request.
 
 ### 8.1 Acceptance criteria
 
-**Round 10 — E2E sign-in gate (P3, #38)**
+**Round 12 — E2E sign-in gate (P3, #38)**
 
 First numbered AC-44 and renumbered because the task routes (#65) use
 AC-41 … AC-46.

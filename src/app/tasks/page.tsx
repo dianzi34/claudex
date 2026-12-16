@@ -13,7 +13,12 @@ async function TaskBoard() {
   const actor = await currentActor();
   if (!actor) redirect("/api/auth/signin?callbackUrl=%2Ftasks");
 
-  const tasks = await getContainer().tasks.listByTeam(actor.teamId);
+  const { tasks: taskRepo, teams } = getContainer();
+  const [tasks, templates] = await Promise.all([
+    taskRepo.listByTeam(actor.teamId),
+    teams.listTemplates(actor.teamId),
+  ]);
+  const isAdmin = authorize(actor, "member:list", { teamId: actor.teamId });
   const canCreate = authorize(actor, "task:create", { teamId: actor.teamId });
 
   return (
@@ -21,7 +26,20 @@ async function TaskBoard() {
       <p className="text-sm text-gray-600">
         Your role: <strong>{actor.role}</strong>
       </p>
-      {canCreate ? <CreateTaskForm /> : null}
+      {isAdmin ? (
+        <Link href="/admin" className="text-sm underline">
+          Team admin
+        </Link>
+      ) : null}
+      {canCreate ? (
+        <CreateTaskForm
+          templates={templates.map(({ id, name, items }) => ({
+            id,
+            name,
+            items,
+          }))}
+        />
+      ) : null}
       <section aria-labelledby="task-list" className="flex flex-col gap-2">
         <h2 id="task-list" className="text-lg font-semibold">
           Team tasks

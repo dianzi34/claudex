@@ -37,8 +37,9 @@ function call short):
   per checklist item. All pass → `REVIEW_APPROVE`; otherwise
   `REVIEW_REJECT`, which goes to `revising`, or to `awaiting_human` when the
   round limit is reached.
-- If the provider throws `AgentError`, the task records `WORKER_FAIL` and the
-  route returns `502 AGENT_FAILED`; the task can be retried.
+- If the writer throws `AgentError`, the task records `WORKER_FAIL` and the
+  route returns `502 AGENT_FAILED`; the task can be retried. If the reviewer
+  throws, the task is left unchanged and the route also returns `502`.
 - Any other state → `409 INVALID_TRANSITION`.
 
 ## Errors
