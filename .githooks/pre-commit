@@ -1,0 +1,10 @@
+#!/bin/sh
+# Security gate #1: scan staged changes for secrets before every commit.
+# Enabled per clone by `npm install` / `npm ci` (the "prepare" script sets
+# core.hooksPath to .githooks). Setup: docs/SECURITY_SETUP.md
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "pre-commit: gitleaks is not installed, so secrets can't be checked." >&2
+  echo "Install it (see docs/SECURITY_SETUP.md), then commit again." >&2
+  exit 1
+fi
+exec gitleaks git --pre-commit --staged --redact --no-banner --verbose
