@@ -1,0 +1,40 @@
+Stop hook firing in a live Claude Code session (Bo, 2026-12-15 ~17:53 PST).
+Local paths are replaced with <repo>; nothing else is edited.
+
+Context: after merging #54, #56 and #57, I pulled `main` into the main checkout,
+whose node_modules was older than the new dependencies (next-auth, fast-check).
+When Claude tried to finish its turn, the Stop hook blocked it:
+
+---- hook output ----
+Stop hook: typecheck and tests failed. Fix them before finishing, or, if this is an intentional TDD red step and the only failures are the new red tests, say so to the user and stop.
+
+### typecheck failed
+src/auth.ts(1,22): error TS2307: Cannot find module 'next-auth' or its corresponding type declarations.
+src/auth.ts(2,20): error TS2307: Cannot find module 'next-auth/providers/github' or its corresponding type declarations.
+src/proxy.ts(7,28): error TS7006: Parameter 'req' implicitly has an 'any' type.
+tests/unit/roles/role-properties.test.ts(1,16): error TS2307: Cannot find module 'fast-check' or its corresponding type declarations.
+tests/unit/roles/role-properties.test.ts(9,14): error TS7006: Parameter 'writer' implicitly has an 'any' type.
+tests/unit/roles/role-properties.test.ts(14,14): error TS7006: Parameter 'first' implicitly has an 'any' type.
+tests/unit/roles/role-properties.test.ts(23,10): error TS7006: Parameter 'mode' implicitly has an 'any' type.
+tests/unit/roles/role-properties.test.ts(23,16): error TS7006: Parameter 'round' implicitly has an 'any' type.
+
+### tests failed
+RUN  v5.1.1 <repo>
+
+ ❯ tests/unit/roles/role-properties.test.ts (0 test)
+
+ Test Files  1 failed | 17 passed (18)
+      Tests  322 passed (322)
+
+ FAIL  tests/unit/roles/role-properties.test.ts
+Error: Cannot find package 'fast-check' imported from <repo>/tests/unit/roles/role-properties.test.ts
+---- end of hook output ----
+
+What Claude did next: ran `npm ci` in the checkout, then `npx next typegen`,
+`npm run typecheck` (clean) and `npx vitest run`:
+
+ Test Files  18 passed (18)
+      Tests  323 passed (323)
+
+The hook then let the turn finish. No code was wrong; the block caught a stale
+install that would otherwise have left the checkout unable to typecheck.
