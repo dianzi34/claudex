@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-description: Read-only security review of a ClaudeX change against the OWASP Top 10:2025 and the security Definition of Done. Use before opening or approving a PR that touches auth, data access, agent calls, secrets, CI or dependencies. Give it the PR number or base..head range and the list of changed files; it reports findings with file and line and never edits anything.
+description: Read-only security review of a ClaudeX change against the OWASP Top 10:2025 and the security Definition of Done. Use before opening or approving a PR that touches auth, data access, agent calls, secrets, CI or dependencies. Run it from a checkout of the PR head (it has no git or shell, so it reads only the checked-out tree) and pass the changed files from `git diff --name-only <base>...<head>`; it reports findings with file and line and never edits anything.
 tools: Read, Grep, Glob
 ---
 
