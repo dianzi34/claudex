@@ -1,6 +1,7 @@
 import type { z } from "zod";
 import {
   createTaskRequest,
+  ownerDecisionRequest,
   ERROR_STATUS,
   errorBody,
   type ErrorCode,
@@ -8,6 +9,12 @@ import {
 import { authorize, type Action } from "@/domain/auth";
 import type { Actor, Task, TaskRepository } from "@/domain/ports";
 import { createTask } from "@/domain/tasks";
+import {
+  InvalidTransitionError,
+  transition,
+  ValidationError,
+  type WorkflowEvent,
+} from "@/domain/workflow";
 
 /**
  * Framework-free handlers for the task routes (docs/API.md, PRD Section 7).
@@ -65,6 +72,17 @@ async function loadTask(
   return task;
 }
 
+/** Maps the workflow's typed errors to 409 / 400; anything else is rethrown. */
+function fromDomainError(error: unknown): HandlerResult {
+  if (error instanceof InvalidTransitionError) {
+    return fail("INVALID_TRANSITION", error.message);
+  }
+  if (error instanceof ValidationError) {
+    return fail("VALIDATION_ERROR", error.message, error.field);
+  }
+  throw error;
+}
+
 function isTask(value: Task | HandlerResult): value is Task {
   return !("status" in value);
 }
@@ -109,11 +127,30 @@ export async function postTask(
 
 export async function postDecision(
   deps: TaskHandlerDeps,
-  _id: string,
-  _body: unknown,
+  id: string,
+  body: unknown,
 ): Promise<HandlerResult> {
-  if (!deps.actor) return unauthenticated();
-  throw new Error("postDecision: not implemented");
+  const { actor } = deps;
+  if (!actor) return unauthenticated();
+  const task = await loadTask(deps, actor, id, "task:decide");
+  if (!isTask(task)) return task;
+  const parsed = ownerDecisionRequest.safeParse(body);
+  if (!parsed.success) return invalid(parsed.error);
+  const event: WorkflowEvent =
+    parsed.data.decision === "approve"
+      ? { type: "OWNER_APPROVE" }
+      : { type: "OWNER_REJECT", reason: parsed.data.reason };
+  try {
+    const workflow = transition(task.workflow, event);
+    const saved = await deps.tasks.save({
+      ...task,
+      workflow,
+      updatedAt: deps.now(),
+    });
+    return { status: 200, body: { task: saved } };
+  } catch (error) {
+    return fromDomainError(error);
+  }
 }
 
 export async function postComment(
