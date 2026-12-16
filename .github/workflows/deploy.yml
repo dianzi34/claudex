@@ -1,0 +1,81 @@
+name: Deploy
+
+# Stage 8 of the pipeline (#40): a Vercel preview deploy for every PR, and a
+# production deploy on every push to main. Builds run here with the Vercel
+# CLI, so Vercel's own Git integration is not used (no double deploys).
+# Needs repo secrets VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_PROJECT_ID; app
+# secrets (AUTH_*, DATABASE_URL) live only in the Vercel project settings.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+  VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+  VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+
+jobs:
+  deploy:
+    name: ${{ github.event_name == 'push' && '9 · Production deploy (Vercel)' || '8 · Preview deploy (Vercel)' }}
+    runs-on: ubuntu-latest
+    # Forks get no secrets; skip instead of failing.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    environment: ${{ github.event_name == 'push' && 'production' || 'preview' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Pull Vercel settings and env vars
+        run: |
+          TARGET=${{ github.event_name == 'push' && 'production' || 'preview' }}
+          echo "TARGET=$TARGET" >> "$GITHUB_ENV"
+          npx vercel@latest pull --yes --environment=$TARGET --token="$VERCEL_TOKEN"
+
+      - name: Apply database migrations (once Prisma is set up)
+        if: hashFiles('prisma/schema.prisma') != ''
+        run: |
+          set -a; . ".vercel/.env.$TARGET.local"; set +a
+          npx prisma migrate deploy
+
+      - name: Build
+        run: |
+          if [ "$TARGET" = production ]; then
+            npx vercel@latest build --prod --token="$VERCEL_TOKEN"
+          else
+            npx vercel@latest build --token="$VERCEL_TOKEN"
+          fi
+
+      - name: Deploy
+        id: deploy
+        run: |
+          if [ "$TARGET" = production ]; then
+            url=$(npx vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN")
+          else
+            url=$(npx vercel@latest deploy --prebuilt --token="$VERCEL_TOKEN")
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "### Deployed to $TARGET: $url" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Post the preview URL on the PR
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          gh pr comment ${{ github.event.pull_request.number }} \
+            --edit-last --create-if-none \
+            --body "Preview deploy for ${{ github.event.pull_request.head.sha }}: $URL"
