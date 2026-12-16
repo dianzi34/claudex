@@ -278,3 +278,20 @@ The app layer validates the form or request body with `createTaskRequest`
   `roleForNewMember(memberCount)`: `admin` when the team has no members yet,
   otherwise `collaborator` (least privilege; an admin can promote them, #37).
   A negative or non-integer count throws a `ValidationError` on `memberCount`.
+
+**Round 9 — owner decision and comments (P3, #36)**
+
+- **AC-36** Given a task in `awaiting_human` and its owner (the actor whose
+  `userId` equals the task's `ownerId`, in the same team), when they approve,
+  then `decideTask` returns the task in `completed`; when they reject with a
+  reason, then it returns the task in `rejected` with that reason. In both
+  cases `updatedAt` = `deps.now()` and the input task is unchanged. Any other
+  actor gets `ForbiddenError` (`task:decide`); a blank reason or a task in
+  another state fails as in AC-10 / AC-11.
+- **AC-37** Given a member of the task's team, when they comment on an
+  existing version, then `addComment` returns the task with one more comment
+  (`id` from `deps.newId()`, `authorId` = actor's `userId`, the body, the
+  optional suggested checklist item, `createdAt` = `deps.now()`), appended
+  last, and `updatedAt` = `deps.now()`. An actor from another team gets
+  `ForbiddenError` (`task:comment`); a `versionIndex` with no version fails
+  with a `ValidationError` on `versionIndex`. The input task is unchanged.
