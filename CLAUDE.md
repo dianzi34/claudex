@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-ClaudeX — Claude (Anthropic API) and Codex (OpenAI API) check each other's work: one agent writes a result, the other reviews it against the owner's checklist, revisions are capped, and a human gives final approval. Roles: Owner, Collaborator, Admin. The app runs in demo mode (prepared agent responses) by default; teams can bring their own API keys. Project 3 builds the full-stack app on top of the HW4/HW5 workflow state machine (`src/domain/workflow/`); the P3 plan and work split are in `docs/p3/PLAN.md`. Product requirements and acceptance criteria (workflow AC-01 … AC-14, permissions AC-15 … AC-19 via `authorize()` in `src/domain/auth/`, role rotation AC-21 … AC-26 via `assignRoles()` in `src/domain/roles/`, agent rounds AC-27 … AC-32 via `runRound()` in `src/domain/rounds/` and the providers in `src/infra/agents/`, task creation and membership AC-33 … AC-35, owner decision and comments AC-36 … AC-37):
+ClaudeX — Claude (Anthropic API) and Codex (OpenAI API) check each other's work: one agent writes a result, the other reviews it against the owner's checklist, revisions are capped, and a human gives final approval. Roles: Owner, Collaborator, Admin. The app runs in demo mode (prepared agent responses) by default; teams can bring their own API keys. Project 3 builds the full-stack app on top of the HW4/HW5 workflow state machine (`src/domain/workflow/`); the P3 plan and work split are in `docs/p3/PLAN.md`. Product requirements and acceptance criteria (workflow AC-01 … AC-14, permissions AC-15 … AC-19 via `authorize()` in `src/domain/auth/`, role rotation AC-21 … AC-26 via `assignRoles()` in `src/domain/roles/`, agent rounds AC-27 … AC-32 via `runRound()` in `src/domain/rounds/` and the providers in `src/infra/agents/`, task creation and membership AC-33 … AC-35, owner decision and comments AC-36 … AC-37, admin AC-38 … AC-40, task API routes AC-41 … AC-46 via the handlers in `src/app/api/_lib/`, the E2E sign-in gate AC-47 in `src/infra/auth/e2e-login.ts`):
 
 @docs/PRD.md
 
-The README is unmodified `create-next-app` boilerplate (its `app/page.tsx` path is wrong; source lives under `src/`).
+`README.md` is the public overview: problem, roles, demo mode, the Mermaid architecture diagram, and how to run and test the app. Keep its diagram in sync with the one in `docs/p3/SUBMISSION.md`.
 
 ## Tech stack
 
@@ -26,6 +26,7 @@ npm run test:coverage  # v8 coverage, text + html in coverage/
 
 npx vitest run tests/unit/workflow/create-workflow.test.ts   # single file
 npx vitest run -t "AC-06"                                    # single test / AC by name
+npx playwright test    # E2E (tests/e2e/*.spec.ts): builds + starts the app in demo mode with the test-only sign-in
 ```
 
 ## Architecture decisions
@@ -63,6 +64,10 @@ Strict TDD, one acceptance criterion per red → green → refactor cycle; the f
 A change is done only when it meets the Definition of Done, including its security acceptance criteria (Gitleaks pre-commit check; setup in `docs/SECURITY_SETUP.md`):
 
 @docs/DEFINITION_OF_DONE.md
+
+OWASP Top 10:2025 notes for ClaudeX: the four main risks (secrets, role checks on every route, input validation, prompt injection through task content), each category's control, and the known gaps. The `security-reviewer` sub-agent checks changes against it:
+
+@docs/OWASP.md
 
 ## Do's and don'ts
 

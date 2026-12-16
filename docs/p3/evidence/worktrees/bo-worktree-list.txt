@@ -1,0 +1,18 @@
+Bo's git worktrees (2026-12-15 ~18:45 PST), one per issue branch.
+Output of `git worktree list`; the home folder is replaced with ~ .
+
+~/claudex      77c075c [main]
+~/claudex-38   3a5b72c [feat/38-e2e-demo-flow]
+~/claudex-42   8bcfa46 [docs/42-readme-mermaid]
+~/claudex-43   239aa4c [feat/43-role-rotation]
+~/claudex-44   e0760bc [feat/44-prisma-repo]
+~/claudex-45   5c60e31 [feat/45-run-round-demo]
+~/claudex-46   f15d670 [chore/46-ci-pipeline]
+~/claudex-46b  d8b4c3f [chore/46-ai-review-auth]
+~/claudex-47   f0d9c52 [chore/47-hook-stop]
+~/claudex-48   65ceccf [chore/48-agent-security-reviewer]
+~/claudex-49   b608a3b [docs/49-owasp-claude-md]
+~/claudex-50   c5ed739 [docs/50-blog]
+~/claudex-57   a22ff0c [docs/sprint-1-bo-process]
+~/claudex-65   966df89 [feat/65-api-routes]
+~/claudex-s2   1d24dea [docs/bo-sprint-2-standups]
