@@ -366,3 +366,58 @@ users who are not members yet). The functions are in `src/domain/team/`.
   then `buildTemplate` returns a frozen template in the admin's team with the
   given id, the trimmed name and the trimmed, non-empty items in order. A
   non-admin gets `ForbiddenError` (`template:save`).
+
+## 7. Task API routes (P3, #65)
+
+The task routes in `docs/API.md` are thin: each one resolves the actor from
+the session with `currentActor()`, then calls a handler in
+`src/app/api/_lib/task-handlers.ts`. A handler gets the actor and its
+dependencies (repositories, `now`, `newId`) as arguments and returns a status
+and a JSON body, so it can be tested without Next.js. Errors use
+`{ error: { code, message, field? } }` from `src/contracts/`. A request
+changes nothing unless it returns a 2xx status.
+
+### 7.1 Acceptance criteria
+
+**Round 11 — task routes (P3, #65)**
+
+These were first numbered AC-36 … AC-41, then AC-38 … AC-43 (in earlier
+commits of this round), and renumbered because #36 uses AC-36 and AC-37 and
+#37 uses AC-38 … AC-40.
+
+- **AC-41** Given no signed-in actor, when any task handler runs, then it
+  returns `401 UNAUTHENTICATED`. The handler checks this itself; it does not
+  rely on the proxy.
+- **AC-42** Given an actor, when they list tasks, then they get
+  `200 { tasks }` with only their own team's tasks. When they get one task of
+  their team, then they get `200 { task }`. A task of another team returns
+  `403 FORBIDDEN` and is not returned; an unknown id returns
+  `404 NOT_FOUND`.
+- **AC-43** Given an owner or an admin and a body that passes
+  `createTaskRequest`, when they create a task, then it is built with
+  `createTask`, saved, and returned as `201 { task }`. A collaborator gets
+  `403 FORBIDDEN` (checked before the body). A body that fails the schema
+  returns `400 VALIDATION_ERROR` with the first failing `field`. In both
+  cases nothing is saved.
+- **AC-44** Given the task owner, when they run a round, then exactly one
+  `runRound` step runs, the task is saved, and `200 { task }` is returned.
+  An `AgentError` returns `502 AGENT_FAILED` and still saves the task (a
+  writer failure is recorded as `WORKER_FAIL`, so the round can be retried).
+  A task in a state with no agent step returns `409 INVALID_TRANSITION`.
+  Anyone other than the task owner gets `403 FORBIDDEN`. (Built after
+  `runRound`, #59, is merged.)
+- **AC-45** Given the task owner and a task in `awaiting_human`, when they
+  send an `ownerDecisionRequest`, then `approve` moves the task to
+  `completed` and `reject` to `rejected` with the reason stored, the task is
+  saved with `updatedAt` = `now()`, and `200 { task }` is returned. A body
+  that fails the schema (for example a blank reason) returns
+  `400 VALIDATION_ERROR`; a task in any other state returns
+  `409 INVALID_TRANSITION`; anyone other than the task owner gets
+  `403 FORBIDDEN`. None of these change the stored task.
+- **AC-46** Given any member of the task's team and a body that passes
+  `createCommentRequest`, when they comment, then a comment with a new id,
+  the actor as `authorId`, the given `versionIndex`, `body` and
+  `suggestedItem`, and `createdAt` = `now()` is appended, the task is saved,
+  and `201 { task }` is returned. A `versionIndex` with no such version or a
+  body that fails the schema returns `400 VALIDATION_ERROR`; an actor from
+  another team gets `403 FORBIDDEN`. None of these change the stored task.
