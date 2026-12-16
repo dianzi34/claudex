@@ -55,3 +55,22 @@ Two per day (morning, evening) during the 2-day sprints.
   - The Neon connection string for #58's Neon check.
   - Repo secret `CLAUDE_CODE_OAUTH_TOKEN` for the CI AI review job.
   - E2E sign-in: GitHub OAuth can't run headless, so we need a test-only sign-in that can't be turned on in production. To decide tomorrow morning.
+
+## Sprint 2 (12/15 – 12/16)
+
+### 2026-12-15 afternoon
+
+- **Done:**
+  - Re-checked #53 (head unchanged since my C.L.E.A.R. review), approved it and merged it. Then merged `main` into #55 and re-ran CI: all 7 jobs green, with `npm audit` now passing. Merged #55. The first CI run on `main` is green; E2E and AI review only took the skip path.
+  - Worked through Xinyu's reviews:
+    - #54: merged `main` in and added AC-21 … AC-26 to `CLAUDE.md` / `TESTING.md`; updated issue #43's ACs.
+    - #56: the Stop hook now runs `tsc` / `vitest` / `next` through Node (no npx / npm / shell) and doesn't block when a tool can't start; re-tested four paths. I'm on macOS, not Windows, and said so on the PR.
+    - #57: opened #65 (task API routes, AC-36 … AC-41) and fixed the retro and SUBMISSION nits.
+  - Dropped the Neon check from #58 and issue #44, as agreed with Xinyu: CI's Postgres covers the tests, and #40 sets up Neon through Vercel.
+  - Found two database gaps and asked Xinyu about them: `container.ts` still always uses the in-memory repositories, and nothing runs `prisma migrate deploy` against Neon.
+- **Next:** #42 README (no dependencies), then the #38 Playwright setup. Start #65 once Xinyu says #35's `createTask` / `currentActor()` are ready to stack on. Evening: standup, blog TBDs, reflection.
+- **Blockers:**
+  - Xinyu's re-review of #54, #56 and #57, and a first review of #58 – #62.
+  - Who switches the container to Prisma, and where Neon migrations run (#40?).
+  - #65 depends on #35.
+  - Repo secret `CLAUDE_CODE_OAUTH_TOKEN`, so the AI review job can run for real.
