@@ -250,3 +250,84 @@ describe("AC-40 the task owner approves or rejects", () => {
     expect(result.status).toBe(404);
   });
 });
+
+describe("AC-41 team members comment on a task", () => {
+  it.each(["owner", "admin", "collaborator"] as const)(
+    "AC-41 a %s's comment is appended and saved, returned as 201",
+    async (role) => {
+      const { tasks, deps } = setup();
+      await seedAwaitingHuman(tasks, member("owner"));
+      const actor = member(role, `${role}-commenter`);
+
+      const result = await postComment(deps(actor), "task-1", {
+        versionIndex: 0,
+        body: "Add a summary line",
+        suggestedItem: "Starts with a one-line summary",
+      });
+
+      expect(result.status).toBe(201);
+      const { task } = result.body as { task: Task };
+      expect(task.comments).toEqual([
+        {
+          id: "new-1",
+          versionIndex: 0,
+          authorId: actor.userId,
+          body: "Add a summary line",
+          suggestedItem: "Starts with a one-line summary",
+          createdAt: NOW,
+        },
+      ]);
+      expect(await tasks.get("task-1")).toEqual(task);
+    },
+  );
+
+  it("AC-41 suggestedItem defaults to null", async () => {
+    const { tasks, deps } = setup();
+    await seedAwaitingHuman(tasks, member("owner"));
+
+    await postComment(deps(member("collaborator")), "task-1", {
+      versionIndex: 0,
+      body: "Looks good",
+    });
+
+    const stored = await tasks.get("task-1");
+    expect(stored?.comments[0]?.suggestedItem).toBeNull();
+  });
+
+  it.each([
+    ["versionIndex", { versionIndex: 1, body: "No such version" }],
+    ["body", { versionIndex: 0, body: "  " }],
+  ])(
+    "AC-41 a bad %s returns 400 VALIDATION_ERROR and changes nothing",
+    async (field, body) => {
+      const { tasks, deps } = setup();
+      const before = await seedAwaitingHuman(tasks, member("owner"));
+
+      const result = await postComment(
+        deps(member("collaborator")),
+        "task-1",
+        body,
+      );
+
+      expect(result.status).toBe(400);
+      expect(codeOf(result.body)).toBe("VALIDATION_ERROR");
+      expect(fieldOf(result.body)).toBe(field);
+      expect(await tasks.get("task-1")).toEqual(before);
+    },
+  );
+
+  it("AC-41 an actor from another team gets 403 FORBIDDEN and nothing changes", async () => {
+    const { tasks, deps } = setup();
+    const before = await seedAwaitingHuman(tasks, member("owner"));
+
+    const result = await postComment(
+      deps(member("admin", "admin-1", "team-2")),
+      "task-1",
+      { versionIndex: 0, body: "Hi" },
+    );
+
+    expect(result.status).toBe(403);
+    expect(codeOf(result.body)).toBe("FORBIDDEN");
+    expect(await tasks.get("task-1")).toEqual(before);
+  });
+});
