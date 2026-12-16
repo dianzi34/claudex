@@ -7,15 +7,10 @@ import {
   errorBody,
   type ErrorCode,
 } from "@/contracts";
-import { authorize, type Action } from "@/domain/auth";
-import type { Actor, Comment, Task, TaskRepository } from "@/domain/ports";
-import { createTask } from "@/domain/tasks";
-import {
-  InvalidTransitionError,
-  transition,
-  ValidationError,
-  type WorkflowEvent,
-} from "@/domain/workflow";
+import { authorize, ForbiddenError, type Action } from "@/domain/auth";
+import type { Actor, Task, TaskRepository } from "@/domain/ports";
+import { addComment, createTask, decideTask } from "@/domain/tasks";
+import { InvalidTransitionError, ValidationError } from "@/domain/workflow";
 
 /**
  * Framework-free handlers for the task routes (docs/API.md, PRD Section 7).
@@ -75,6 +70,7 @@ async function loadTask(
 
 /** Maps the workflow's typed errors to 409 / 400; anything else is rethrown. */
 function fromDomainError(error: unknown): HandlerResult {
+  if (error instanceof ForbiddenError) return forbidden();
   if (error instanceof InvalidTransitionError) {
     return fail("INVALID_TRANSITION", error.message);
   }
@@ -137,17 +133,9 @@ export async function postDecision(
   if (!isTask(task)) return task;
   const parsed = ownerDecisionRequest.safeParse(body);
   if (!parsed.success) return invalid(parsed.error);
-  const event: WorkflowEvent =
-    parsed.data.decision === "approve"
-      ? { type: "OWNER_APPROVE" }
-      : { type: "OWNER_REJECT", reason: parsed.data.reason };
   try {
-    const workflow = transition(task.workflow, event);
-    const saved = await deps.tasks.save({
-      ...task,
-      workflow,
-      updatedAt: deps.now(),
-    });
+    const decided = decideTask(task, actor, parsed.data, deps);
+    const saved = await deps.tasks.save(decided);
     return { status: 200, body: { task: saved } };
   } catch (error) {
     return fromDomainError(error);
@@ -165,27 +153,11 @@ export async function postComment(
   if (!isTask(task)) return task;
   const parsed = createCommentRequest.safeParse(body);
   if (!parsed.success) return invalid(parsed.error);
-  const { versionIndex, body: text, suggestedItem } = parsed.data;
-  if (!task.versions.some((version) => version.index === versionIndex)) {
-    return fail(
-      "VALIDATION_ERROR",
-      "No version with that index.",
-      "versionIndex",
-    );
+  try {
+    const commented = addComment(task, actor, parsed.data, deps);
+    const saved = await deps.tasks.save(commented);
+    return { status: 201, body: { task: saved } };
+  } catch (error) {
+    return fromDomainError(error);
   }
-  const now = deps.now();
-  const comment: Comment = {
-    id: deps.newId(),
-    versionIndex,
-    authorId: actor.userId,
-    body: text,
-    suggestedItem,
-    createdAt: now,
-  };
-  const saved = await deps.tasks.save({
-    ...task,
-    comments: [...task.comments, comment],
-    updatedAt: now,
-  });
-  return { status: 201, body: { task: saved } };
 }
