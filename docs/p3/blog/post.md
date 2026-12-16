@@ -7,7 +7,7 @@ status: first draft (Bo Pang), for review by Xinyu Li. Not published.
 
 _By Bo Pang and Xinyu Li_
 
-> **Draft note:** items marked **TBD** don't exist yet (screenshots, the deploy URL, the video). Every other claim links to a real PR, commit or file in our [public repo](https://github.com/dianzi34/claudex).
+> **Draft note:** items marked **TBD** don't exist yet: the app screenshot, a capture of the Playwright MCP in use, the deploy URL and the video. Every other claim links to a real PR, commit, CI run or file in our [public repo](https://github.com/dianzi34/claudex).
 
 At one point in this project, the security reviewer we had built found a prompt-injection gap in code that Claude Code had written for us about an hour earlier. The reviewer was a Claude Code sub-agent too. That is roughly what this post is about: AI tools are good at producing work, and they are surprisingly good at checking work, as long as the checking isn't left to the same agent that did it, and a human still makes the final call.
 
@@ -31,15 +31,21 @@ The product requirement we cared about most was in the first lines of our PRD: _
 
 ```mermaid
 flowchart LR
-  UI[Next.js pages] --> R[Route handlers]
-  R --> A["authorize(actor, action)"]
-  R --> RR["runRound(task)"]
-  RR --> P[AgentProvider<br/>demo / Anthropic / OpenAI]
-  RR --> W[Workflow state machine]
-  R --> Repo[TaskRepository<br/>in-memory / Prisma + Neon]
+  browser["Browser"] --> proxy["Next.js proxy<br/>(sign-in check)"]
+  proxy --> app["Next.js app<br/>pages + API routes"]
+  app --> contracts["contracts<br/>zod request schemas"]
+  app --> domain["domain<br/>workflow state machine,<br/>authorize, assignRoles, runRound"]
+  domain --> ports["ports<br/>TaskRepository, TeamRepository,<br/>AgentProvider"]
+  container["infra/container.ts<br/>picks the implementations"] -.-> ports
+  ports --> memory["In-memory repositories<br/>(tests, demo)"]
+  ports --> prisma["Prisma repositories"]
+  prisma --> pg[("PostgreSQL<br/>Neon in production")]
+  ports --> demo["Demo agents"]
+  ports --> anthropic["Anthropic API<br/>(Claude)"]
+  ports --> openai["OpenAI API<br/>(Codex)"]
 ```
 
-_(The final version of this diagram will match the README, #42.)_
+_(The same diagram is in our [README](https://github.com/dianzi34/claudex/pull/66).)_
 
 ### A pure state machine at the centre
 
@@ -94,7 +100,7 @@ On day one, Xinyu wrote a ["Day-0 contract"](https://github.com/dianzi34/claudex
 - **In-memory fakes**, including a deterministic demo agent.
 - **Shared contract tests** that every repository implementation must pass.
 
-That let us split the work cleanly. Later, the [Prisma + PostgreSQL repository](https://github.com/dianzi34/claudex/pull/58) simply had to pass the same ten contract tests as the in-memory fake.
+That let us split the work cleanly. Later, the [Prisma + PostgreSQL repository](https://github.com/dianzi34/claudex/pull/58) simply had to pass the same contract tests as the in-memory fake. That paid off again late in the project: a contract test we added for template ids failed only on PostgreSQL, which is exactly the kind of difference between a fake and a real database that these suites exist to catch.
 
 ### Demo mode by default
 
@@ -112,8 +118,8 @@ Our `CLAUDE.md` is short and mostly made of `@` imports: the PRD, the state-mach
 
 We each built one project skill and iterated it from v1 to v2:
 
-- **`/tdd-ac`** (Xinyu) takes one acceptance criterion through red, then green, then all project checks, then a docs sync. **TBD:** Xinyu's one-line story of what v2 fixed.
-- **`/review-pr`** (Bo) reviews a PR with the course's C.L.E.A.R. framework (Context, Logic, Evidence, Architecture, Risk). Its key v2 change: it **re-runs every red and green commit on its own**, in a scratch export, instead of trusting the PR description. On the auth PR it confirmed each red commit failed and each green commit passed, 12 commits in all, and it re-ran the signed-out access checks against a production build.
+- **`/tdd-ac`** (Xinyu) takes one acceptance criterion through red, then green, then all project checks, then a docs sync. Its [v2](https://github.com/dianzi34/claudex/blob/main/.claude/skills/tdd-ac/CHANGELOG.md) came from its first real run: `typecheck` had passed only because generated Next.js types were left over on one machine, so v2 runs `next typegen` first and makes every check mandatory instead of "run `npm test`".
+- **`/review-pr`** (Bo) reviews a PR with the course's C.L.E.A.R. framework (Context, Logic, Evidence, Architecture, Risk). Its key v2 change: it **re-runs every red and green commit on its own**, in a scratch export, instead of trusting the PR description. On the auth PR it confirmed each red commit failed and each green commit passed, 12 commits in all, and it re-ran the signed-out access checks against a production build. On the admin page PR ([#69](https://github.com/dianzi34/claudex/pull/69)) it re-ran eleven commits, and its Risk column flagged that members were now keyed by GitHub login, which can be renamed and re-registered by someone else. Following that thread also turned up a bug in Bo's own Prisma code: templates were saved by `id` alone, so another team's save could move one.
 
 ### Strict TDD with an AI writing the code
 
@@ -131,7 +137,17 @@ We use three Claude Code hooks:
 
 The Stop hook had a design problem we didn't see at first: in TDD, the red step is supposed to fail. A naive hook would push Claude to "fix" the failing test by writing the implementation in the red commit, which is the opposite of what we want. So the hook blocks only once per turn (`stop_hook_active` prevents loops), and its message says: _if the only failures are the new red tests, say so and stop._
 
-**TBD:** screenshot of the hook blocking in a live session.
+It also earned its keep outside TDD. On the last evening, after merging three PRs, one checkout still had an old `node_modules`. When Claude tried to finish its turn, the hook refused:
+
+```text
+Stop hook: typecheck and tests failed. Fix them before finishing, ...
+### typecheck failed
+src/auth.ts(1,22): error TS2307: Cannot find module 'next-auth' or its corresponding type declarations.
+...
+ Test Files  1 failed | 17 passed (18)
+```
+
+Claude ran `npm ci`, the typecheck came back clean, and all 323 tests passed before the turn could end. No code was wrong, but without the hook that checkout would have been left unable to typecheck, and nobody would have noticed until the next commit. ([Full capture](https://github.com/dianzi34/claudex/pull/72), local paths redacted.)
 
 ### A read-only security sub-agent
 
@@ -168,11 +184,11 @@ The [CI pipeline](https://github.com/dianzi34/claudex/pull/55) runs these stages
 
 We're explicit about what didn't run: until a key is configured, the AI review job writes "configured, not run" to the job summary, and E2E reports "skipped" until the tests exist. A green check that didn't run anything shouldn't pass silently.
 
-**TBD:** link to a green run on `main`.
+Here is a [green run on `main`](https://github.com/dianzi34/claudex/actions/runs/49696512497): lint, typecheck, tests (90.4% line coverage), build and `npm audit` all passed, E2E took the skip path because the Playwright PR ([#70](https://github.com/dianzi34/claudex/pull/70)) wasn't merged yet, and the AI review only runs on pull requests. On pull requests it is our one red light: the token is set now, but every run fails before Claude takes a single turn (see below).
 
 ### MCP
 
-We used the GitHub MCP server for PR work in an earlier assignment. **TBD:** real evidence from this project once our token issue is fixed, and the Playwright MCP for E2E (#38).
+We used the GitHub MCP server (shared in `.mcp.json`) for PR work in an earlier assignment, where `/review-pr` read PRs and posted its comments through it. In this project our sessions could not connect to it (the server rejected a malformed token header), so PR work fell back to the `gh` CLI, which the skill was written to do. The Playwright MCP server is pinned in `.mcp.json` by the E2E PR ([#70](https://github.com/dianzi34/claudex/pull/70)). **TBD:** a capture of it in use.
 
 ## What went wrong, and how we caught it
 
@@ -181,7 +197,9 @@ The parts that went wrong taught us more than the parts that worked.
 - **The AI wrote evidence about us.** The PR descriptions Claude drafted said things like "Bo read every red and green diff". He hadn't; he had read summaries in the session. We caught it and corrected six PR descriptions to say what actually happened. Lesson: an assistant that writes your PR text will also, without meaning to, write claims about you. Read those lines first.
 - **A pipe hid a failure.** A check written as `prettier --check … | tail -1` always "succeeded", because the pipe's exit code is `tail`'s. An unformatted file was committed. We fixed it forward in a separate commit instead of rewriting history.
 - **"latest" wasn't latest.** npm's `latest` tag for Prisma pointed to a release candidate, and the stable version pinned a dependency with a high-severity advisory. We pinned the version exactly and added an `overrides` entry. `npm audit` in CI caught it before we did.
-- **Reviews became the bottleneck.** At the end of Sprint 1, eight PRs were waiting for review. AI made writing fast; it didn't make reviewing faster. For Sprint 2 we planned two fixed review slots a day. **TBD:** whether that worked.
+- **Reviews became the bottleneck.** At the end of Sprint 1, eight PRs were waiting for review. AI made writing fast; it didn't make reviewing faster. For Sprint 2 we planned two fixed review slots a day. It only half worked: reviews did come back the same day, and each of us posted several C.L.E.A.R. reviews on 12/15, but writing still outpaced them. By that evening nine of Bo's PRs were waiting, several of them stacked on each other.
+- **A confident wrong diagnosis.** Our AI review job failed after one turn at $0 cost. Claude concluded that an empty API-key variable was shadowing the OAuth token, and it sounded right. We built [#71](https://github.com/dianzi34/claudex/pull/71) to pass only the credential that is set, and the run failed exactly the same way. The fix had been aimed at the wrong cause. We said so in the PR rather than closing it quietly. One local test of the token would have told us more, faster.
+- **The same AC numbers, twice.** Twice, both of us gave new acceptance criteria the same numbers, because each Claude session picked the next "free" number from its own branch. We fixed it with forward renumbering commits. Next time, numbers like these should be handed out from one shared file.
 
 ## Security: OWASP for an app where users talk to LLMs
 
