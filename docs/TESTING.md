@@ -124,7 +124,7 @@ npx playwright test                               # E2E, see below
 doesn't collect them. `playwright.config.ts` builds the app and starts it on
 port 3100 with `APP_MODE=demo` and `E2E_TEST_LOGIN=1`, which adds a
 test-only Credentials sign-in ("E2E test login", any lowercase username).
-That sign-in exists only when `e2eLoginEnabled` allows it (PRD AC-44): never
+That sign-in exists only when `e2eLoginEnabled` allows it (PRD AC-47): never
 on Vercel and never in live mode. Run `npx playwright install chromium` once
 first. CI runs the same command in job 5.
 

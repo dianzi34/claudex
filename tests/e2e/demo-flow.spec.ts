@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-/** Signs in with the test-only Credentials provider (PRD AC-44). */
+/** Signs in with the test-only Credentials provider (PRD AC-47). */
 async function signIn(page: Page, username: string): Promise<void> {
   await page.goto("/api/auth/signin");
   await page.getByLabel("Username").fill(username);

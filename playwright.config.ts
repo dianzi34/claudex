@@ -4,7 +4,7 @@ const PORT = 3100;
 
 /**
  * E2E tests of the demo flow (#38). The app is built and started in demo
- * mode with the test-only sign-in (PRD AC-44); the AUTH_SECRET below is a
+ * mode with the test-only sign-in (PRD AC-47); the AUTH_SECRET below is a
  * throwaway value for this local server only, not a real secret.
  */
 export default defineConfig({

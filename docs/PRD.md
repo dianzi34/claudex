@@ -272,7 +272,10 @@ request.
 
 **Round 10 — E2E sign-in gate (P3, #38)**
 
-- **AC-44** Given `E2E_TEST_LOGIN=1` and `APP_MODE` unset or `demo`, and the
+First numbered AC-44 and renumbered because the task routes (#65) use
+AC-41 … AC-46.
+
+- **AC-47** Given `E2E_TEST_LOGIN=1` and `APP_MODE` unset or `demo`, and the
   process is not on Vercel (`VERCEL` unset), then `e2eLoginEnabled` returns
   `true`. In every other case it returns `false`: `E2E_TEST_LOGIN` unset or
   any value other than `"1"`, `APP_MODE=live`, or `VERCEL` set (any value).

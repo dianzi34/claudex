@@ -6,7 +6,7 @@ import { e2eLoginEnabled } from "@/infra/auth/e2e-login";
 
 const providers: Provider[] = [GitHub];
 
-// Test-only sign-in for the Playwright E2E tests (PRD AC-44). Off unless
+// Test-only sign-in for the Playwright E2E tests (PRD AC-47). Off unless
 // E2E_TEST_LOGIN=1, and never on Vercel or in live mode.
 if (e2eLoginEnabled(process.env)) {
   providers.push(
