@@ -2,7 +2,8 @@
 
 Applies to all domain code: the workflow state machine
 (`src/domain/workflow/`, PRD §4, AC-01 … AC-14 in §4.3), role rotation
-(`src/domain/roles/`, AC-21 … AC-26, also in §4.3), the permission check
+(`src/domain/roles/`, AC-21 … AC-26, also in §4.3), agent rounds
+(`src/domain/rounds/` and `src/infra/agents/`, AC-27 … AC-32, also in §4.3), the permission check
 (`src/domain/auth/`, PRD Section 5, AC-15 … AC-19 in §5.1) and task
 creation and membership (`src/domain/tasks/`, `src/domain/auth/`, PRD Section
 6, AC-33 … AC-35).
@@ -44,8 +45,8 @@ No AI attribution trailers in commits (see `CLAUDE.md`).
 
 - Tests live under `tests/unit/`, in a folder that mirrors the source folder
   below `src/domain/`: `src/domain/workflow/` → `tests/unit/workflow/`,
-  `src/domain/roles/` → `tests/unit/roles/`, `src/domain/auth/` →
-  `tests/unit/auth/`.
+  `src/domain/roles/` → `tests/unit/roles/`, `src/domain/rounds/` →
+  `tests/unit/rounds/`, `src/domain/auth/` → `tests/unit/auth/`.
 - Inside that folder, test files are split by behaviour, not one test file
   per source file. Each file covers one group of ACs from a single TDD round.
   For the workflow (plan §6) the files are `create-workflow.test.ts`,
@@ -58,7 +59,12 @@ No AI attribution trailers in commits (see `CLAUDE.md`).
   `tests/unit/tasks/create-task.test.ts`, the owner decision (AC-36) in
   `decide-task.test.ts`, comments (AC-37) in `add-comment.test.ts`, membership (AC-35) in
   `tests/unit/auth/membership.test.ts`, and app-layer helpers (form parsing,
-  `resolveActor`) in `tests/unit/app/` and `tests/unit/infra/`.
+  `resolveActor`) in `tests/unit/app/` and `tests/unit/infra/`. Agent rounds are
+  in `tests/unit/rounds/`: the writer step (AC-27) in `writer-step.test.ts`,
+  the reviewer step (AC-28) in `reviewer-step.test.ts`, a demo run (AC-29) in
+  `demo-run.test.ts`, agent errors (AC-30) in `agent-failure.test.ts` and the
+  limits (AC-31) in `limits.test.ts`; the demo/live provider choice (AC-32) is
+  in `tests/unit/infra/agent-providers.test.ts`.
 - Shared helpers (`validInput()`, `workflowIn(state, opts)`) live in
   `tests/unit/workflow/fixtures.ts`. It isn't a `*.test.ts` file, so Vitest
   doesn't run it as a test.
