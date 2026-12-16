@@ -143,7 +143,10 @@ export interface AgentProvider {
 
 export type AgentProviders = Readonly<Record<AgentId, AgentProvider>>;
 
-/** Thrown by an AgentProvider when the provider fails; the app records it as WORKER_FAIL. */
+/**
+ * Thrown by an AgentProvider when the provider fails. A writer failure is
+ * recorded as WORKER_FAIL; a reviewer failure leaves the task unchanged (AC-30).
+ */
 export class AgentError extends Error {
   readonly agent: AgentId;
 
