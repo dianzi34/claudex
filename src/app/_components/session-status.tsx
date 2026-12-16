@@ -15,7 +15,10 @@ export async function SessionStatus() {
           await signIn("github");
         }}
       >
-        <button type="submit" className="rounded border px-3 py-1">
+        <button
+          type="submit"
+          className="rounded-lg bg-[#1e1b2e] px-4 py-2 text-white"
+        >
           Sign in with GitHub
         </button>
       </form>
@@ -34,7 +37,10 @@ export async function SessionStatus() {
       <Link href="/tasks" className="underline">
         Tasks
       </Link>
-      <button type="submit" className="rounded border px-3 py-1">
+      <button
+        type="submit"
+        className="rounded-lg bg-[#1e1b2e] px-4 py-2 text-white"
+      >
         Sign out
       </button>
     </form>
