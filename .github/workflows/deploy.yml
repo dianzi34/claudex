@@ -49,6 +49,8 @@ jobs:
         if: hashFiles('prisma/schema.prisma') != ''
         run: |
           set -a; . ".vercel/.env.$TARGET.local"; set +a
+          # Migrations need a direct (unpooled) connection on Neon.
+          export DATABASE_URL="${DATABASE_URL_UNPOOLED:-$DATABASE_URL}"
           npx prisma migrate deploy
 
       - name: Build
