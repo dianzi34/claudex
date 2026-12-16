@@ -5,12 +5,12 @@ import {
 } from "@/app/api/_lib/route-helpers";
 import { listTasks, postTask } from "@/app/api/_lib/task-handlers";
 
-/** GET /api/tasks (PRD AC-37). */
+/** GET /api/tasks (PRD AC-39). */
 export async function GET(): Promise<Response> {
   return toResponse(await listTasks(await requestDeps()));
 }
 
-/** POST /api/tasks (PRD AC-38). */
+/** POST /api/tasks (PRD AC-40). */
 export async function POST(request: Request): Promise<Response> {
   return toResponse(
     await postTask(await requestDeps(), await readJson(request)),

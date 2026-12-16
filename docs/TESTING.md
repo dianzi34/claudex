@@ -5,7 +5,7 @@ Applies to all domain code: the workflow state machine
 check (`src/domain/auth/`, PRD Section 5, AC-15 … AC-19 in §5.1) and task
 creation and membership (`src/domain/tasks/`, `src/domain/auth/`, PRD Section
 6, AC-33 … AC-35), plus the task API handlers (`src/app/api/_lib/`, PRD
-Section 7, AC-36 … AC-41).
+Section 7, AC-38 … AC-43).
 
 ## 1. TDD cycle
 
@@ -56,7 +56,7 @@ No AI attribution trailers in commits (see `CLAUDE.md`).
   `tests/unit/tasks/create-task.test.ts`, membership (AC-35) in
   `tests/unit/auth/membership.test.ts`, and app-layer helpers (form parsing,
   `resolveActor`) in `tests/unit/app/` and `tests/unit/infra/`. The task
-  API handlers (AC-36 … AC-41) are in
+  API handlers (AC-38 … AC-43) are in
   `tests/unit/app/api/task-handlers.test.ts`, with helpers in
   `tests/unit/app/api/fixtures.ts`; the route files only wire the session
   and the container to them.

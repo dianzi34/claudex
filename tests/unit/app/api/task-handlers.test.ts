@@ -19,7 +19,7 @@ import {
   type Deps,
 } from "./fixtures";
 
-describe("AC-36 signed-out requests get 401", () => {
+describe("AC-38 signed-out requests get 401", () => {
   it.each([
     ["listTasks", (d: Deps) => listTasks(d)],
     ["getTask", (d: Deps) => getTask(d, "task-1")],
@@ -33,7 +33,7 @@ describe("AC-36 signed-out requests get 401", () => {
       (d: Deps) => postComment(d, "task-1", { versionIndex: 0, body: "Nice" }),
     ],
   ])(
-    "AC-36 %s returns 401 UNAUTHENTICATED and changes nothing",
+    "AC-38 %s returns 401 UNAUTHENTICATED and changes nothing",
     async (_, call) => {
       const { tasks, deps } = setup();
       const before = await seedAwaitingHuman(tasks, member("owner"));
@@ -48,8 +48,8 @@ describe("AC-36 signed-out requests get 401", () => {
   );
 });
 
-describe("AC-37 list and get only the actor's team's tasks", () => {
-  it("AC-37 listTasks returns 200 with only the actor's team's tasks", async () => {
+describe("AC-39 list and get only the actor's team's tasks", () => {
+  it("AC-39 listTasks returns 200 with only the actor's team's tasks", async () => {
     const { tasks, deps } = setup();
     const mine = await seedTask(tasks, member("owner"), "task-1");
     await seedTask(tasks, member("owner", "other-owner", "team-2"), "task-2");
@@ -60,7 +60,7 @@ describe("AC-37 list and get only the actor's team's tasks", () => {
     expect(result.body).toEqual({ tasks: [mine] });
   });
 
-  it("AC-37 getTask returns 200 with a task of the actor's team", async () => {
+  it("AC-39 getTask returns 200 with a task of the actor's team", async () => {
     const { tasks, deps } = setup();
     const task = await seedTask(tasks, member("owner"));
 
@@ -69,7 +69,7 @@ describe("AC-37 list and get only the actor's team's tasks", () => {
     expect(result).toEqual({ status: 200, body: { task } });
   });
 
-  it("AC-37 getTask returns 403 FORBIDDEN for another team's task, without the task", async () => {
+  it("AC-39 getTask returns 403 FORBIDDEN for another team's task, without the task", async () => {
     const { tasks, deps } = setup();
     await seedTask(tasks, member("owner", "other-owner", "team-2"));
 
@@ -80,7 +80,7 @@ describe("AC-37 list and get only the actor's team's tasks", () => {
     expect(result.body).not.toHaveProperty("task");
   });
 
-  it("AC-37 getTask returns 404 NOT_FOUND for an unknown id", async () => {
+  it("AC-39 getTask returns 404 NOT_FOUND for an unknown id", async () => {
     const { deps } = setup();
 
     const result = await getTask(deps(member("owner")), "missing");
@@ -90,9 +90,9 @@ describe("AC-37 list and get only the actor's team's tasks", () => {
   });
 });
 
-describe("AC-38 owners and admins create tasks through createTask", () => {
+describe("AC-40 owners and admins create tasks through createTask", () => {
   it.each(["owner", "admin"] as const)(
-    "AC-38 a valid body from an %s is saved and returned as 201",
+    "AC-40 a valid body from an %s is saved and returned as 201",
     async (role) => {
       const { tasks, deps } = setup();
       const actor = member(role);
@@ -113,7 +113,7 @@ describe("AC-38 owners and admins create tasks through createTask", () => {
     },
   );
 
-  it("AC-38 a collaborator gets 403 FORBIDDEN, checked before the body", async () => {
+  it("AC-40 a collaborator gets 403 FORBIDDEN, checked before the body", async () => {
     const { tasks, deps } = setup();
 
     const result = await postTask(deps(member("collaborator")), { title: "" });
@@ -135,7 +135,7 @@ describe("AC-38 owners and admins create tasks through createTask", () => {
       },
     ],
   ])(
-    "AC-38 a body with a bad %s returns 400 VALIDATION_ERROR and saves nothing",
+    "AC-40 a body with a bad %s returns 400 VALIDATION_ERROR and saves nothing",
     async (field, body) => {
       const { tasks, deps } = setup();
 
@@ -148,7 +148,7 @@ describe("AC-38 owners and admins create tasks through createTask", () => {
     },
   );
 
-  it("AC-38 a body that isn't an object returns 400 VALIDATION_ERROR", async () => {
+  it("AC-40 a body that isn't an object returns 400 VALIDATION_ERROR", async () => {
     const { tasks, deps } = setup();
 
     const result = await postTask(deps(member("owner")), null);
@@ -159,8 +159,8 @@ describe("AC-38 owners and admins create tasks through createTask", () => {
   });
 });
 
-describe("AC-40 the task owner approves or rejects", () => {
-  it("AC-40 approve moves awaiting_human to completed and saves it", async () => {
+describe("AC-42 the task owner approves or rejects", () => {
+  it("AC-42 approve moves awaiting_human to completed and saves it", async () => {
     const { tasks, deps } = setup();
     const owner = member("owner");
     await seedAwaitingHuman(tasks, owner);
@@ -176,7 +176,7 @@ describe("AC-40 the task owner approves or rejects", () => {
     expect(await tasks.get("task-1")).toEqual(task);
   });
 
-  it("AC-40 reject moves awaiting_human to rejected and stores the reason", async () => {
+  it("AC-42 reject moves awaiting_human to rejected and stores the reason", async () => {
     const { tasks, deps } = setup();
     const owner = member("owner");
     await seedAwaitingHuman(tasks, owner);
@@ -192,7 +192,7 @@ describe("AC-40 the task owner approves or rejects", () => {
     expect(stored?.workflow.rejectionReason).toBe("Too long");
   });
 
-  it("AC-40 a blank reason returns 400 VALIDATION_ERROR and changes nothing", async () => {
+  it("AC-42 a blank reason returns 400 VALIDATION_ERROR and changes nothing", async () => {
     const { tasks, deps } = setup();
     const owner = member("owner");
     const before = await seedAwaitingHuman(tasks, owner);
@@ -208,7 +208,7 @@ describe("AC-40 the task owner approves or rejects", () => {
     expect(await tasks.get("task-1")).toEqual(before);
   });
 
-  it("AC-40 a task that isn't awaiting_human returns 409 INVALID_TRANSITION and changes nothing", async () => {
+  it("AC-42 a task that isn't awaiting_human returns 409 INVALID_TRANSITION and changes nothing", async () => {
     const { tasks, deps } = setup();
     const owner = member("owner");
     const before = await seedTask(tasks, owner);
@@ -227,7 +227,7 @@ describe("AC-40 the task owner approves or rejects", () => {
     ["an admin", member("admin")],
     ["a collaborator", member("collaborator")],
     ["the owner's id in another team", member("owner", "owner-1", "team-2")],
-  ])("AC-40 %s gets 403 FORBIDDEN and nothing changes", async (_, actor) => {
+  ])("AC-42 %s gets 403 FORBIDDEN and nothing changes", async (_, actor) => {
     const { tasks, deps } = setup();
     const before = await seedAwaitingHuman(tasks, member("owner"));
 
@@ -240,7 +240,7 @@ describe("AC-40 the task owner approves or rejects", () => {
     expect(await tasks.get("task-1")).toEqual(before);
   });
 
-  it("AC-40 an unknown task returns 404 NOT_FOUND", async () => {
+  it("AC-42 an unknown task returns 404 NOT_FOUND", async () => {
     const { deps } = setup();
 
     const result = await postDecision(deps(member("owner")), "missing", {
@@ -251,9 +251,9 @@ describe("AC-40 the task owner approves or rejects", () => {
   });
 });
 
-describe("AC-41 team members comment on a task", () => {
+describe("AC-43 team members comment on a task", () => {
   it.each(["owner", "admin", "collaborator"] as const)(
-    "AC-41 a %s's comment is appended and saved, returned as 201",
+    "AC-43 a %s's comment is appended and saved, returned as 201",
     async (role) => {
       const { tasks, deps } = setup();
       await seedAwaitingHuman(tasks, member("owner"));
@@ -281,7 +281,7 @@ describe("AC-41 team members comment on a task", () => {
     },
   );
 
-  it("AC-41 suggestedItem defaults to null", async () => {
+  it("AC-43 suggestedItem defaults to null", async () => {
     const { tasks, deps } = setup();
     await seedAwaitingHuman(tasks, member("owner"));
 
@@ -298,7 +298,7 @@ describe("AC-41 team members comment on a task", () => {
     ["versionIndex", { versionIndex: 1, body: "No such version" }],
     ["body", { versionIndex: 0, body: "  " }],
   ])(
-    "AC-41 a bad %s returns 400 VALIDATION_ERROR and changes nothing",
+    "AC-43 a bad %s returns 400 VALIDATION_ERROR and changes nothing",
     async (field, body) => {
       const { tasks, deps } = setup();
       const before = await seedAwaitingHuman(tasks, member("owner"));
@@ -316,7 +316,7 @@ describe("AC-41 team members comment on a task", () => {
     },
   );
 
-  it("AC-41 an actor from another team gets 403 FORBIDDEN and nothing changes", async () => {
+  it("AC-43 an actor from another team gets 403 FORBIDDEN and nothing changes", async () => {
     const { tasks, deps } = setup();
     const before = await seedAwaitingHuman(tasks, member("owner"));
 

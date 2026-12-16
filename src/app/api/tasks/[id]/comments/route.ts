@@ -5,7 +5,7 @@ import {
 } from "@/app/api/_lib/route-helpers";
 import { postComment } from "@/app/api/_lib/task-handlers";
 
-/** POST /api/tasks/:id/comments (PRD AC-41). */
+/** POST /api/tasks/:id/comments (PRD AC-43). */
 export async function POST(
   request: Request,
   context: RouteContext<"/api/tasks/[id]/comments">,
