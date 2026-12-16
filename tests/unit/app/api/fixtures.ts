@@ -85,3 +85,8 @@ export function codeOf(body: unknown): string | undefined {
 }
 
 export type Deps = ReturnType<ReturnType<typeof setup>["deps"]>;
+
+/** The `field` of a handler result's error body. */
+export function fieldOf(body: unknown): string | undefined {
+  return (body as { error?: { field?: string } }).error?.field;
+}

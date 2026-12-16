@@ -6,9 +6,12 @@ import {
   postDecision,
   postTask,
 } from "@/app/api/_lib/task-handlers";
+import type { Task } from "@/domain/ports";
 import {
   codeOf,
+  fieldOf,
   member,
+  NOW,
   seedAwaitingHuman,
   seedTask,
   setup,
@@ -84,5 +87,74 @@ describe("AC-37 list and get only the actor's team's tasks", () => {
 
     expect(result.status).toBe(404);
     expect(codeOf(result.body)).toBe("NOT_FOUND");
+  });
+});
+
+describe("AC-38 owners and admins create tasks through createTask", () => {
+  it.each(["owner", "admin"] as const)(
+    "AC-38 a valid body from an %s is saved and returned as 201",
+    async (role) => {
+      const { tasks, deps } = setup();
+      const actor = member(role);
+
+      const result = await postTask(deps(actor), validBody);
+
+      expect(result.status).toBe(201);
+      const { task } = result.body as { task: Task };
+      expect(task).toMatchObject({
+        id: "new-1",
+        teamId: actor.teamId,
+        ownerId: actor.userId,
+        title: validBody.title,
+        createdAt: NOW,
+      });
+      expect(task.workflow.state).toBe("pending");
+      expect(await tasks.get("new-1")).toEqual(task);
+    },
+  );
+
+  it("AC-38 a collaborator gets 403 FORBIDDEN, checked before the body", async () => {
+    const { tasks, deps } = setup();
+
+    const result = await postTask(deps(member("collaborator")), { title: "" });
+
+    expect(result.status).toBe(403);
+    expect(codeOf(result.body)).toBe("FORBIDDEN");
+    expect(await tasks.listByTeam("team-1")).toEqual([]);
+  });
+
+  it.each([
+    ["title", { ...validBody, title: "   " }],
+    ["checklist", { ...validBody, checklist: [] }],
+    ["maxRevisions", { ...validBody, maxRevisions: 0 }],
+    [
+      "roleMode",
+      {
+        ...validBody,
+        roleMode: { kind: "fixed", writer: "claude", reviewer: "claude" },
+      },
+    ],
+  ])(
+    "AC-38 a body with a bad %s returns 400 VALIDATION_ERROR and saves nothing",
+    async (field, body) => {
+      const { tasks, deps } = setup();
+
+      const result = await postTask(deps(member("owner")), body);
+
+      expect(result.status).toBe(400);
+      expect(codeOf(result.body)).toBe("VALIDATION_ERROR");
+      expect(fieldOf(result.body)).toBe(field);
+      expect(await tasks.listByTeam("team-1")).toEqual([]);
+    },
+  );
+
+  it("AC-38 a body that isn't an object returns 400 VALIDATION_ERROR", async () => {
+    const { tasks, deps } = setup();
+
+    const result = await postTask(deps(member("owner")), null);
+
+    expect(result.status).toBe(400);
+    expect(codeOf(result.body)).toBe("VALIDATION_ERROR");
+    expect(await tasks.listByTeam("team-1")).toEqual([]);
   });
 });
