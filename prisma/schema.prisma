@@ -120,11 +120,13 @@ model Comment {
 }
 
 model ChecklistTemplate {
-  id     String   @id
+  id     String
   teamId String
   name   String
   items  String[]
   team   Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
 
+  /// Ids are unique per team, like the port (deleteTemplate(teamId, id)).
+  @@id([teamId, id])
   @@index([teamId, name])
 }

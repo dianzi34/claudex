@@ -90,7 +90,7 @@ export class PrismaTeamRepository implements TeamRepository {
         update: {},
       });
       return tx.checklistTemplate.upsert({
-        where: { id: template.id },
+        where: { teamId_id: { teamId: template.teamId, id: template.id } },
         create: { id: template.id, ...data },
         update: data,
       });
