@@ -1,0 +1,15 @@
+$ # 1) PreToolUse block-co-authored-by.mjs: commit WITH a Co-Authored-By trailer
+Blocked: this git commit contains a Co-Authored-By trailer. Team rule (CLAUDE.md): commits carry no AI attribution. Remove the trailer and record AI usage in the PR description instead.
+exit code: 2  (2 = blocked)
+
+$ # 2) same hook: normal commit
+exit code: 0  (0 = allowed)
+
+$ # 3) PostToolUse prettier-on-edit.mjs: badly formatted file
+before:
+const  a={b:1,
+ c:  2}
+Prettier formatted tmp-hook/sample.ts
+exit code: 0
+after:
+const a = { b: 1, c: 2 };
