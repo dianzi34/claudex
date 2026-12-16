@@ -135,7 +135,16 @@ npm run test:watch                                # watch mode while in a cycle
 npx vitest run tests/unit/workflow/review.test.ts       # single file
 npx vitest run -t "AC-06"                         # single AC / test by name
 npm run test:coverage                             # v8 coverage (text + coverage/ html)
+npx playwright test                               # E2E, see below
 ```
+
+**E2E (#38).** Playwright specs live in `tests/e2e/*.spec.ts`, so Vitest
+doesn't collect them. `playwright.config.ts` builds the app and starts it on
+port 3100 with `APP_MODE=demo` and `E2E_TEST_LOGIN=1`, which adds a
+test-only Credentials sign-in ("E2E test login", any lowercase username).
+That sign-in exists only when `e2eLoginEnabled` allows it (PRD AC-47): never
+on Vercel and never in live mode. Run `npx playwright install chromium` once
+first. CI runs the same command in job 5.
 
 Before opening a PR: `npm run lint`, `npm run typecheck`,
 `npm run format:check`, `npm test`.

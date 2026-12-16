@@ -421,3 +421,24 @@ commits of this round), and renumbered because #36 uses AC-36 and AC-37 and
   and `201 { task }` is returned. A `versionIndex` with no such version or a
   body that fails the schema returns `400 VALIDATION_ERROR`; an actor from
   another team gets `403 FORBIDDEN`. None of these change the stored task.
+
+## 8. Test-only sign-in for E2E (P3, #38)
+
+GitHub OAuth can't run in a headless browser, so the Playwright tests sign in
+with an Auth.js Credentials provider that exists only when the gate below
+allows it. The gate is a pure function of the environment,
+`e2eLoginEnabled(env)` in `src/infra/auth/`, so it can't be turned on by a
+request.
+
+### 8.1 Acceptance criteria
+
+**Round 12 — E2E sign-in gate (P3, #38)**
+
+First numbered AC-44 and renumbered because the task routes (#65) use
+AC-41 … AC-46.
+
+- **AC-47** Given `E2E_TEST_LOGIN=1` and `APP_MODE` unset or `demo`, and the
+  process is not on Vercel (`VERCEL` unset), then `e2eLoginEnabled` returns
+  `true`. In every other case it returns `false`: `E2E_TEST_LOGIN` unset or
+  any value other than `"1"`, `APP_MODE=live`, or `VERCEL` set (any value).
+  So the test sign-in can never be on in a Vercel deploy or in live mode.
