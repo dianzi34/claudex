@@ -64,6 +64,10 @@ A change is done only when it meets the Definition of Done, including its securi
 
 @docs/DEFINITION_OF_DONE.md
 
+OWASP Top 10:2025 notes for ClaudeX: the four main risks (secrets, role checks on every route, input validation, prompt injection through task content), each category's control, and the known gaps. The `security-reviewer` sub-agent checks changes against it:
+
+@docs/OWASP.md
+
 ## Do's and don'ts
 
 - Do keep each change scoped to one issue/AC; update the PRD/ARCHITECTURE/TESTING docs when a decision changes, rather than restating it here.
