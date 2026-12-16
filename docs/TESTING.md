@@ -1,8 +1,9 @@
 # ClaudeX — Testing Strategy
 
 Applies to all domain code: the workflow state machine
-(`src/domain/workflow/`, PRD §4, AC-01 … AC-14 in §4.3) and the permission
-check (`src/domain/auth/`, PRD Section 5, AC-15 … AC-19 in §5.1).
+(`src/domain/workflow/`, PRD §4, AC-01 … AC-14 in §4.3), role rotation
+(`src/domain/roles/`, AC-21 … AC-26, also in §4.3) and the permission check
+(`src/domain/auth/`, PRD Section 5, AC-15 … AC-19 in §5.1).
 
 ## 1. TDD cycle
 
@@ -40,7 +41,9 @@ No AI attribution trailers in commits (see `CLAUDE.md`).
 ## 3. Where tests live and how they are named
 
 - Tests live under `tests/unit/`, in a folder that mirrors the source folder
-  below `src/domain/`: `src/domain/workflow/` → `tests/unit/workflow/`.
+  below `src/domain/`: `src/domain/workflow/` → `tests/unit/workflow/`,
+  `src/domain/roles/` → `tests/unit/roles/`, `src/domain/auth/` →
+  `tests/unit/auth/`.
 - Inside that folder, test files are split by behaviour, not one test file
   per source file. Each file covers one group of ACs from a single TDD round.
   For the workflow (plan §6) the files are `create-workflow.test.ts`,
@@ -100,6 +103,10 @@ expect(() => transition(workflow, { type: "OWNER_APPROVE" })).toThrow(
 expect(workflow).toEqual(before);
 ```
 
+- **Properties.** An invariant that must hold for every input (AC-24:
+  the writer never reviews its own work) is checked with `fast-check`
+  (dev dependency) in `tests/unit/roles/role-properties.test.ts`, with
+  bounded inputs.
 - **Determinism.** Domain tests use no timers, network, randomness or
   `Date.now()`; any time value is passed in as an argument.
 
