@@ -13,6 +13,7 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
+      exclude: ["src/infra/prisma/generated/**"],
       reporter: ["text", "html"],
     },
   },
