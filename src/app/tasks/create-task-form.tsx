@@ -26,13 +26,24 @@ function AgentSelect({ name, value }: { name: string; value: string }) {
   );
 }
 
-export function CreateTaskForm() {
+export interface TemplateOption {
+  readonly id: string;
+  readonly name: string;
+  readonly items: readonly string[];
+}
+
+export function CreateTaskForm({
+  templates = [],
+}: {
+  templates?: readonly TemplateOption[];
+}) {
   const [state, action, pending] = useActionState(
     createTaskAction,
     initialState,
   );
   const [mode, setMode] = useState<"alternate" | "fixed">("alternate");
   const formRef = useRef<HTMLFormElement>(null);
+  const checklistRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (state.createdId) formRef.current?.reset();
@@ -59,9 +70,39 @@ export function CreateTaskForm() {
       </label>
       <FieldError message={state.errors.description} />
 
+      {templates.length > 0 ? (
+        <label className="flex flex-col gap-1">
+          Start from a template
+          <select
+            defaultValue=""
+            className={field}
+            onChange={(event) => {
+              const template = templates.find(
+                (t) => t.id === event.target.value,
+              );
+              if (template && checklistRef.current) {
+                checklistRef.current.value = template.items.join("\n");
+              }
+            }}
+          >
+            <option value="">No template</option>
+            {templates.map((template) => (
+              <option key={template.id} value={template.id}>
+                {template.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
+
       <label className="flex flex-col gap-1">
         Checklist (one item per line)
-        <textarea name="checklist" rows={4} className={field} />
+        <textarea
+          ref={checklistRef}
+          name="checklist"
+          rows={4}
+          className={field}
+        />
       </label>
       <FieldError message={state.errors.checklist} />
 
