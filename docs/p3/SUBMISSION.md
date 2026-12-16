@@ -36,7 +36,7 @@ Working with two AI assistants today means copying text between them by hand: on
 | 2+ user roles or distinct feature areas             | Owner / Collaborator / Admin: `authorize()` in `src/domain/auth/authorize.ts` (AC-15 … AC-19, #53); owner-only decide on `/tasks/[id]` (#64); admin-only `/admin` for members, roles and templates (#69)                             | Xinyu | ✅     |
 | Real-world use case (new idea)                      | `TODO` (approval message addresses this)                                                                                                                                                                                             | Both  | TBD    |
 | Portfolio/interview-worthy quality                  | `TODO` (screenshots)                                                                                                                                                                                                                 | Xinyu | TBD    |
-| Deployed and accessible via public URL              | https://claudex-pi.vercel.app: first production deploy [run 49732780353](https://github.com/dianzi34/claudex/actions/runs/49732780353); GitHub sign-in checked on production (Xinyu, 12/15 22:20). Full flow with Postgres after #58 | Xinyu | ✅     |
+| Deployed and accessible via public URL              | https://claudex-pi.vercel.app: first production deploy [run 49732780353](https://github.com/dianzi34/claudex/actions/runs/49732780353); GitHub sign-in checked on production (Xinyu, 12/15 22:15). Full flow with Postgres after #58 | Xinyu | ✅     |
 
 ## 4. Technical Requirements
 
