@@ -84,6 +84,15 @@ Role rotation (#43, AC-21 … AC-26): `src/domain/roles/` holds the pure
 use the `AgentId`, `RoleMode` and `Version` types from `ports.ts` and throw the
 workflow's `ValidationError`.
 
+Rounds (#45, AC-27 … AC-32): `src/domain/rounds/runRound(task, deps)` runs one
+agent step and returns the next task value; it is the only place agents act,
+and it does so only through the workflow state machine and role rotation.
+Its sole I/O is the `AgentProvider`s passed in `deps`. In
+`src/infra/agents/`, `selectAgentProviders(env)` picks demo or live providers
+(live only with `APP_MODE=live` and the agent's key), and the Anthropic /
+OpenAI adapters call the HTTP APIs with `fetch` (no SDK), mapping every
+failure to `AgentError`.
+
 The scaffold's smoke test (`tests/unit/smoke.test.ts`) is deleted in R1 (plan
 §7). After that, the workflow tests cover the `@/` alias, because they import
 `@/domain/workflow`.
