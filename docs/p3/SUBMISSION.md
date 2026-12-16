@@ -53,7 +53,18 @@ Architecture diagram (Mermaid, also in README):
 
 ```mermaid
 flowchart LR
-  TODO[Replace with: Browser → Next.js app → domain → ports → Postgres / Demo, Anthropic, OpenAI providers]
+  browser["Browser"] --> proxy["Next.js proxy<br/>(sign-in check)"]
+  proxy --> app["Next.js app<br/>pages + API routes"]
+  app --> contracts["contracts<br/>zod request schemas"]
+  app --> domain["domain<br/>workflow state machine,<br/>authorize, assignRoles, runRound"]
+  domain --> ports["ports<br/>TaskRepository, TeamRepository,<br/>AgentProvider"]
+  container["infra/container.ts<br/>picks the implementations"] -.-> ports
+  ports --> memory["In-memory repositories<br/>(tests, demo)"]
+  ports --> prisma["Prisma repositories"]
+  prisma --> pg[("PostgreSQL<br/>Neon in production")]
+  ports --> demo["Demo agents"]
+  ports --> anthropic["Anthropic API<br/>(Claude)"]
+  ports --> openai["OpenAI API<br/>(Codex)"]
 ```
 
 ### 4.2 Claude Code Mastery
@@ -173,7 +184,7 @@ flowchart LR
 | GitHub repository with full `.claude/` config (skills, hooks, agents, MCP) | `TODO`                         | Both                        | TBD    |
 | Deployed application (Vercel production URL)                               | `TODO`                         | Xinyu                       | TBD    |
 | CI/CD pipeline, all stages passing                                         | `TODO` Actions run on `main`   | Both                        | TBD    |
-| README with Mermaid architecture diagram                                   | `README.md`                    | Xinyu                       | TBD    |
+| README with Mermaid architecture diagram                                   | `README.md`                    | Bo                          | TBD    |
 | Technical blog post (pair effort; Medium / dev.to / similar)               | `TODO`                         | Bo (draft) + Xinyu (review) | TBD    |
 | Video demonstration (5–10 min: app + Claude Code workflow)                 | `TODO` — length `mm:ss`        | Xinyu (app) + Bo (workflow) | TBD    |
 | Individual reflection — Xinyu Li (500 words)                               | `docs/p3/reflections/xinyu.md` | Xinyu                       | TBD    |
