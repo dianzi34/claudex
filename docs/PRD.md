@@ -19,6 +19,7 @@ never has to watch agents argue forever.
 | -------------- | ----- | -------------------------------------------------------------------------------------------- |
 | Owner          | Human | Create tasks, set acceptance criteria and the revision cap, give final approval or rejection |
 | Collaborator   | Human | View tasks, results and review feedback; cannot approve or reject                            |
+| Admin          | Human | Manage team members, their roles and shared checklist templates (P3, Section 5)              |
 | Worker agent   | AI    | Produce a result for a task; produce a revised result from review feedback                   |
 | Reviewer agent | AI    | Approve a result, or reject it with written feedback tied to the criteria                    |
 
@@ -145,6 +146,39 @@ rounds. The design, API and test layout are in
   fails with an invalid-transition error. In both cases the workflow is
   unchanged. There is no retry cap yet.
 
+**Agent role rotation (P3, #43)**
+
+Two agents (`AgentId = "claude" | "codex"`, `src/domain/ports.ts`) share the
+work: in each round one writes and the other reviews. The task's `RoleMode`
+is either `fixed` (the same writer and reviewer every round) or `alternate`
+(`first` writes in round 0, and the two swap every round). The pure function
+`assignRoles(mode, round)` in `src/domain/roles/` returns
+`{ writer, reviewer }`. `round` is the version index: 0 is the first version,
+1 the first revision, and so on (aligned with `revisionRound`). The mode is
+checked before the round. These were drafted as AC-15 … AC-20 in
+`docs/p3/PLAN.md` §10 and renumbered because the permission ACs (#34) use
+those numbers.
+
+- **AC-21** Given `fixed` mode with different `writer` and `reviewer`, when
+  `assignRoles` is called with any valid `round`, then it returns the
+  configured pair.
+- **AC-22** Given `fixed` mode with `writer === reviewer`, when `assignRoles`
+  is called, then it fails with a validation error (`field: "reviewer"`).
+- **AC-23** Given `alternate` mode with `first = "claude"`, then in round 0
+  claude writes and codex reviews, in round 1 codex writes and claude
+  reviews, and round 2 is the same as round 0. The same holds with
+  `first = "codex"`, starting from codex.
+- **AC-24** (property, checked with fast-check) Given any valid mode and any
+  `round` from 0 to 1000, then the writer and the reviewer differ.
+- **AC-25** Given a `round` that is negative, fractional, `NaN` or
+  `Infinity`, when `assignRoles` is called, then it fails with a validation
+  error (`field: "round"`).
+- **AC-26** Given a version with a recorded writer, when
+  `assertNotSelfReview(version, reviewer)` is called with that same agent as
+  the reviewer, then it fails with a validation error (`field: "reviewer"`);
+  with the other agent it returns nothing. In both cases the version is
+  unchanged.
+
 ### 4.4 Resolved questions
 
 All of these were decided in `docs/plans/workflow-state-machine.md` §7.
@@ -156,3 +190,63 @@ All of these were decided in `docs/plans/workflow-state-machine.md` §7.
   approval at that round also leads to `awaiting_human`.
 - The Owner **can** approve a task that reached the cap. AC-08 applies to any
   `awaiting_human` workflow.
+
+## 5. Permissions (P3)
+
+Every request is made by an **actor** (`Actor` in `src/domain/ports.ts`): the
+signed-in user with their `userId`, `teamId` and `role` (owner, collaborator
+or admin), taken from the session. The pure function
+`authorize(actor, action, target)` in `src/domain/auth/` decides whether the
+actor may do the action. `target` is the team the action is about and, for
+task actions, the task's `ownerId`. It returns `true` or `false`; the app
+layer turns `false` into `403 FORBIDDEN` (`docs/API.md`). The allowed roles
+match the route table in `docs/API.md`.
+
+Actions: `task:list`, `task:view`, `task:comment`, `template:list`,
+`task:create`, `task:run_round`, `task:decide`, `member:list`, `member:add`,
+`member:change_role`, `template:save`, `template:delete`.
+
+### 5.1 Acceptance criteria
+
+AC-15 … AC-20 are numbered before the role-rotation ACs (AC-21 … AC-26 in
+§4.3), which were added later.
+
+**Round 6 — permissions (P3, #34)**
+
+- **AC-15** Given an actor of any role in the target's team, when they ask to
+  list tasks, view a task, comment on a task (a comment may suggest a
+  checklist item) or list templates, then `authorize` allows it.
+- **AC-16** Given an actor in the target's team, when they ask to create a
+  task (which includes choosing the agent roles), then `authorize` allows it
+  for an owner or an admin and refuses it for a collaborator.
+- **AC-17** Given an actor in the target's team, when they ask to run a round
+  or to approve / reject a task, then `authorize` allows it only if the
+  actor's `userId` equals the task's `ownerId`. A collaborator, an admin or
+  another owner of the same team is refused, and so is any actor when the
+  target has no `ownerId`.
+- **AC-18** Given an actor in the target's team, when they ask to list, add or
+  change the role of members, or to save or delete a template, then
+  `authorize` allows it for an admin and refuses it for an owner or a
+  collaborator.
+- **AC-19** Given an actor whose `teamId` differs from the target's team, then
+  `authorize` refuses every action, whatever the actor's role and even when
+  the actor's `userId` equals the task's `ownerId`.
+
+`authorize` is pure: it reads only its arguments and changes none of them.
+
+**Round 7 — sign-in (P3, #34)**
+
+Users sign in with GitHub through Auth.js (JWT session; the secrets
+`AUTH_SECRET`, `AUTH_GITHUB_ID` and `AUTH_GITHUB_SECRET` come only from
+server env vars, never `NEXT_PUBLIC_*`). Every request passes through the
+proxy (`src/proxy.ts`), which asks `routeAccess(pathname, signedIn)` in
+`src/infra/auth/` what to do.
+
+- **AC-20** Given a signed-in request, then `routeAccess` returns `allow` for
+  any path. Given a signed-out request, then it returns `allow` for the
+  public paths (the home page `/` and everything under `/api/auth/`, the
+  Auth.js sign-in routes), `unauthorized` for any other path under `/api/`
+  (the proxy answers `401 UNAUTHENTICATED`), and `redirect` for any other
+  page (the proxy sends the user to sign-in and back). A path that only
+  starts with the same letters is not public: `/api/authx` is refused and
+  `/apix` is a page.
