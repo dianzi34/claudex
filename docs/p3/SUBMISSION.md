@@ -80,11 +80,11 @@ flowchart LR
 
 #### 4.2.3 Hooks (W12) — min 2
 
-| Hook                                           | Event                      | Config (`.claude/settings.json`) | What it enforces | Evidence it fired | Owner | Status |
-| ---------------------------------------------- | -------------------------- | -------------------------------- | ---------------- | ----------------- | ----- | ------ |
-| Auto-format on edit (Prettier)                 | PostToolUse                |                                  |                  | `TODO`            | Xinyu | TBD    |
-| Block `git commit` containing `Co-Authored-By` | PreToolUse                 |                                  |                  | `TODO`            | Xinyu | TBD    |
-| Run typecheck + tests before finishing         | Stop (quality enforcement) |                                  |                  | `TODO`            | Bo    | TBD    |
+| Hook                                           | Event                      | Config (`.claude/settings.json`)                       | What it enforces                                                                                                                                                                                            | Evidence it fired                                                                                              | Owner | Status                          |
+| ---------------------------------------------- | -------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ----- | ------------------------------- |
+| Auto-format on edit (Prettier)                 | PostToolUse                |                                                        |                                                                                                                                                                                                             | `TODO`                                                                                                         | Xinyu | TBD                             |
+| Block `git commit` containing `Co-Authored-By` | PreToolUse                 |                                                        |                                                                                                                                                                                                             | `TODO`                                                                                                         | Xinyu | TBD                             |
+| Run typecheck + tests before finishing         | Stop (quality enforcement) | `hooks.Stop` → `.claude/hooks/stop-typecheck-test.mjs` | `next typegen` + `typecheck` + `vitest run` when Claude finishes; on failure it blocks the stop once and tells Claude what failed (`stop_hook_active` prevents loops; an intentional TDD red step may stop) | [`stop-hook-test.txt`](evidence/hooks/stop-hook-test.txt) (hook script run directly); live-session capture TBD | Bo    | ✅ script log; live capture TBD |
 
 #### 4.2.4 MCP Servers (W12) — min 1
 
@@ -157,9 +157,9 @@ flowchart LR
 
 | Requirement                                     | Evidence                                                                                 | Owner | Status |
 | ----------------------------------------------- | ---------------------------------------------------------------------------------------- | ----- | ------ |
-| Sprint 1 (12/11–12/13): planning                | `docs/p3/process/sprint-1-planning.md`                                                   | Xinyu | TBD    |
-| Sprint 1: retrospective                         | `docs/p3/process/sprint-1-retro.md`                                                      | Bo    | TBD    |
-| Sprint 2: planning                              | `docs/p3/process/sprint-2-planning.md`                                                   | Bo    | TBD    |
+| Sprint 1 (12/13–12/14): planning                | `docs/p3/process/sprint-1-planning.md`                                                   | Xinyu | TBD    |
+| Sprint 1: retrospective                         | `docs/p3/process/sprint-1-retro.md` (Xinyu's points TBD)                                 | Bo    | Draft  |
+| Sprint 2: planning                              | `docs/p3/process/sprint-2-planning.md` (agreed by Xinyu on #57, 12/15)                   | Bo    | ✅     |
 | Sprint 2: retrospective                         | `docs/p3/process/sprint-2-retro.md`                                                      | Xinyu | TBD    |
 | GitHub Issues with testable acceptance criteria | issue list link                                                                          | Both  | TBD    |
 | Branch-per-issue workflow with PR reviews       | PR list link                                                                             | Both  | TBD    |
