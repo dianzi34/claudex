@@ -1,0 +1,16 @@
+$ git add fake-secret-test.ts   # a made-up GitHub token, never a real one
+$ git commit -m "test: try to commit a fake secret"
+Finding:     ...port const token = "REDACTED";
+Secret:      REDACTED
+RuleID:      github-pat
+Entropy:     4.553056
+File:        fake-secret-test.ts
+Line:        1
+Fingerprint: fake-secret-test.ts:github-pat:1
+
+ INF 0 commits scanned.
+ INF scanned ~569 bytes (569 bytes) in 25.9ms
+ WRN leaks found: 1
+commit exit code: 1
+$ git log -1 --format=%s
+Merge pull request #30 from dianzi34/chore/29-hw5-review-pr-skill

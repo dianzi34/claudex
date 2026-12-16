@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-ClaudeX — Claude (Anthropic API) and Codex (OpenAI API) check each other's work: one agent writes a result, the other reviews it against the owner's checklist, revisions are capped, and a human gives final approval. Roles: Owner, Collaborator, Admin. The app runs in demo mode (prepared agent responses) by default; teams can bring their own API keys. Project 3 builds the full-stack app on top of the HW4/HW5 workflow state machine (`src/domain/workflow/`); the P3 plan and work split are in `docs/p3/PLAN.md`. Product requirements and acceptance criteria (workflow AC-01 … AC-14, permissions AC-15 … AC-19 via `authorize()` in `src/domain/auth/`, task creation and membership AC-33 … AC-35, owner decision and comments AC-36 … AC-37):
+ClaudeX — Claude (Anthropic API) and Codex (OpenAI API) check each other's work: one agent writes a result, the other reviews it against the owner's checklist, revisions are capped, and a human gives final approval. Roles: Owner, Collaborator, Admin. The app runs in demo mode (prepared agent responses) by default; teams can bring their own API keys. Project 3 builds the full-stack app on top of the HW4/HW5 workflow state machine (`src/domain/workflow/`); the P3 plan and work split are in `docs/p3/PLAN.md`. Product requirements and acceptance criteria (workflow AC-01 … AC-14, permissions AC-15 … AC-19 via `authorize()` in `src/domain/auth/`, role rotation AC-21 … AC-26 via `assignRoles()` in `src/domain/roles/`, task creation and membership AC-33 … AC-35, owner decision and comments AC-36 … AC-37):
 
 @docs/PRD.md
 
@@ -59,6 +59,10 @@ Config notes not covered there:
 Strict TDD, one acceptance criterion per red → green → refactor cycle; the failing test is committed on its own first. Tests live in `tests/unit/` mirroring `src/domain/`, use `.test.ts` (`.test.tsx` is not collected; no jsdom/RTL yet), and every test name starts with its AC id. Assert behaviour, edge cases and immutability. Coverage counts only `src/**/*.ts`. Commit format and details:
 
 @docs/TESTING.md
+
+A change is done only when it meets the Definition of Done, including its security acceptance criteria (Gitleaks pre-commit check; setup in `docs/SECURITY_SETUP.md`):
+
+@docs/DEFINITION_OF_DONE.md
 
 ## Do's and don'ts
 
