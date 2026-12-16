@@ -259,3 +259,21 @@ The app layer validates the form or request body with `createTaskRequest`
   last, and `updatedAt` = `deps.now()`. An actor from another team gets
   `ForbiddenError` (`task:comment`); a `versionIndex` with no version fails
   with a `ValidationError` on `versionIndex`. The input task is unchanged.
+
+## 8. Test-only sign-in for E2E (P3, #38)
+
+GitHub OAuth can't run in a headless browser, so the Playwright tests sign in
+with an Auth.js Credentials provider that exists only when the gate below
+allows it. The gate is a pure function of the environment,
+`e2eLoginEnabled(env)` in `src/infra/auth/`, so it can't be turned on by a
+request.
+
+### 8.1 Acceptance criteria
+
+**Round 10 — E2E sign-in gate (P3, #38)**
+
+- **AC-44** Given `E2E_TEST_LOGIN=1` and `APP_MODE` unset or `demo`, and the
+  process is not on Vercel (`VERCEL` unset), then `e2eLoginEnabled` returns
+  `true`. In every other case it returns `false`: `E2E_TEST_LOGIN` unset or
+  any value other than `"1"`, `APP_MODE=live`, or `VERCEL` set (any value).
+  So the test sign-in can never be on in a Vercel deploy or in live mode.
