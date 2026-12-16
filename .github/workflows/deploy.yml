@@ -45,8 +45,10 @@ jobs:
           echo "TARGET=$TARGET" >> "$GITHUB_ENV"
           npx vercel@latest pull --yes --environment=$TARGET --token="$VERCEL_TOKEN"
 
-      - name: Apply database migrations (once Prisma is set up)
-        if: hashFiles('prisma/schema.prisma') != ''
+      # Preview and production share one Neon database, so only a push to
+      # main migrates it; a PR's migrations never reach it before merge.
+      - name: Apply database migrations (production only)
+        if: github.event_name == 'push' && hashFiles('prisma/schema.prisma') != ''
         run: |
           set -a; . ".vercel/.env.$TARGET.local"; set +a
           # Migrations need a direct (unpooled) connection on Neon.
