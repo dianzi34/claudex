@@ -158,3 +158,95 @@ describe("AC-38 owners and admins create tasks through createTask", () => {
     expect(await tasks.listByTeam("team-1")).toEqual([]);
   });
 });
+
+describe("AC-40 the task owner approves or rejects", () => {
+  it("AC-40 approve moves awaiting_human to completed and saves it", async () => {
+    const { tasks, deps } = setup();
+    const owner = member("owner");
+    await seedAwaitingHuman(tasks, owner);
+
+    const result = await postDecision(deps(owner), "task-1", {
+      decision: "approve",
+    });
+
+    expect(result.status).toBe(200);
+    const { task } = result.body as { task: Task };
+    expect(task.workflow.state).toBe("completed");
+    expect(task.updatedAt).toBe(NOW);
+    expect(await tasks.get("task-1")).toEqual(task);
+  });
+
+  it("AC-40 reject moves awaiting_human to rejected and stores the reason", async () => {
+    const { tasks, deps } = setup();
+    const owner = member("owner");
+    await seedAwaitingHuman(tasks, owner);
+
+    const result = await postDecision(deps(owner), "task-1", {
+      decision: "reject",
+      reason: "Too long",
+    });
+
+    expect(result.status).toBe(200);
+    const stored = await tasks.get("task-1");
+    expect(stored?.workflow.state).toBe("rejected");
+    expect(stored?.workflow.rejectionReason).toBe("Too long");
+  });
+
+  it("AC-40 a blank reason returns 400 VALIDATION_ERROR and changes nothing", async () => {
+    const { tasks, deps } = setup();
+    const owner = member("owner");
+    const before = await seedAwaitingHuman(tasks, owner);
+
+    const result = await postDecision(deps(owner), "task-1", {
+      decision: "reject",
+      reason: "   ",
+    });
+
+    expect(result.status).toBe(400);
+    expect(codeOf(result.body)).toBe("VALIDATION_ERROR");
+    expect(fieldOf(result.body)).toBe("reason");
+    expect(await tasks.get("task-1")).toEqual(before);
+  });
+
+  it("AC-40 a task that isn't awaiting_human returns 409 INVALID_TRANSITION and changes nothing", async () => {
+    const { tasks, deps } = setup();
+    const owner = member("owner");
+    const before = await seedTask(tasks, owner);
+
+    const result = await postDecision(deps(owner), "task-1", {
+      decision: "approve",
+    });
+
+    expect(result.status).toBe(409);
+    expect(codeOf(result.body)).toBe("INVALID_TRANSITION");
+    expect(await tasks.get("task-1")).toEqual(before);
+  });
+
+  it.each([
+    ["another owner", member("owner", "owner-2")],
+    ["an admin", member("admin")],
+    ["a collaborator", member("collaborator")],
+    ["the owner's id in another team", member("owner", "owner-1", "team-2")],
+  ])("AC-40 %s gets 403 FORBIDDEN and nothing changes", async (_, actor) => {
+    const { tasks, deps } = setup();
+    const before = await seedAwaitingHuman(tasks, member("owner"));
+
+    const result = await postDecision(deps(actor), "task-1", {
+      decision: "approve",
+    });
+
+    expect(result.status).toBe(403);
+    expect(codeOf(result.body)).toBe("FORBIDDEN");
+    expect(await tasks.get("task-1")).toEqual(before);
+  });
+
+  it("AC-40 an unknown task returns 404 NOT_FOUND", async () => {
+    const { deps } = setup();
+
+    const result = await postDecision(deps(member("owner")), "missing", {
+      decision: "approve",
+    });
+
+    expect(result.status).toBe(404);
+  });
+});
