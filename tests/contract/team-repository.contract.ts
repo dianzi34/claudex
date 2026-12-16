@@ -87,5 +87,30 @@ export function describeTeamRepositoryContract(
       ]);
       expect(await repo.listTemplates("team-2")).toHaveLength(1);
     });
+
+    it("keeps templates with the same id apart per team", async () => {
+      const mine = {
+        id: "t1",
+        teamId: "team-1",
+        name: "PR description",
+        items: ["Links the issue"],
+      };
+      await repo.saveTemplate(mine);
+      // Another team saving the same id must not change or move team-1's template.
+      await repo.saveTemplate({
+        id: "t1",
+        teamId: "team-2",
+        name: "Other team",
+        items: ["Something else"],
+      });
+      expect(await repo.listTemplates("team-1")).toEqual([mine]);
+      expect((await repo.listTemplates("team-2")).map((t) => t.name)).toEqual([
+        "Other team",
+      ]);
+
+      await repo.deleteTemplate("team-2", "t1");
+      expect(await repo.listTemplates("team-1")).toEqual([mine]);
+      expect(await repo.listTemplates("team-2")).toEqual([]);
+    });
   });
 }
