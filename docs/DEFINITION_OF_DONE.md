@@ -30,7 +30,7 @@ below holds. The reviewer checks them in the PR's C.L.E.A.R. review.
       sent back to the client (show only "set" / last 4 characters), and
       readable only by the team's Admin.
 - [ ] **Authorization on every route.** Every server route and server action
-      resolves the actor from the session and calls `authorize(actor, action)`
+      resolves the actor from the session and calls `authorize(actor, action, target)`
       before reading or changing data; a task from another team is
       `FORBIDDEN`, never returned.
 - [ ] **Input validation.** Every request body is parsed with its zod schema
