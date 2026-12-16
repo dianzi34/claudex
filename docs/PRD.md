@@ -250,3 +250,70 @@ proxy (`src/proxy.ts`), which asks `routeAccess(pathname, signedIn)` in
   page (the proxy sends the user to sign-in and back). A path that only
   starts with the same letters is not public: `/api/authx` is refused and
   `/apix` is a page.
+
+## 6. Tasks and membership (P3)
+
+### 6.1 Acceptance criteria
+
+**Round 8 — creating a task and joining the team (P3, #35)**
+
+The app layer validates the form or request body with `createTaskRequest`
+(`src/contracts/`), then calls `createTask(input, actor, deps)` in
+`src/domain/tasks/`, which returns the new task for the caller to save.
+`deps` gives the current time and a new id, so the function stays pure.
+
+- **AC-33** Given an owner or an admin and a valid input, when `createTask`
+  runs, then it returns a task with the id from `deps.newId()`, the actor's
+  `teamId`, `ownerId` equal to the actor's `userId`, the given title and role
+  mode, checklist items with ids `item-1`, `item-2`, … in input order, a
+  `pending` workflow whose description, acceptance criteria (the checklist
+  texts) and `maxRevisions` come from the input, no versions, no comments,
+  and `createdAt` = `updatedAt` = `deps.now()`. The returned task is frozen
+  and the input is unchanged.
+- **AC-34** Given a collaborator, when `createTask` runs, then it throws
+  `ForbiddenError` (from `src/domain/auth/`) with `action` set to
+  `task:create`, and it does not call `deps.newId()`.
+- **AC-35** Given a signed-in user who is not yet a member of the team, when
+  they first open the app, then they join it with the role from
+  `roleForNewMember(memberCount)`: `admin` when the team has no members yet,
+  otherwise `collaborator` (least privilege; an admin can promote them, #37).
+  A negative or non-integer count throws a `ValidationError` on `memberCount`.
+
+**Round 9 — owner decision and comments (P3, #36)**
+
+- **AC-36** Given a task in `awaiting_human` and its owner (the actor whose
+  `userId` equals the task's `ownerId`, in the same team), when they approve,
+  then `decideTask` returns the task in `completed`; when they reject with a
+  reason, then it returns the task in `rejected` with that reason. In both
+  cases `updatedAt` = `deps.now()` and the input task is unchanged. Any other
+  actor gets `ForbiddenError` (`task:decide`); a blank reason or a task in
+  another state fails as in AC-10 / AC-11.
+- **AC-37** Given a member of the task's team, when they comment on an
+  existing version, then `addComment` returns the task with one more comment
+  (`id` from `deps.newId()`, `authorId` = actor's `userId`, the body, the
+  optional suggested checklist item, `createdAt` = `deps.now()`), appended
+  last, and `updatedAt` = `deps.now()`. An actor from another team gets
+  `ForbiddenError` (`task:comment`); a `versionIndex` with no version fails
+  with a `ValidationError` on `versionIndex`. The input task is unchanged.
+
+**Round 10 — admin: members, roles and templates (P3, #37)**
+
+Members are identified by their GitHub login in lower case (the session's
+user id), so an admin can invite someone before their first sign-in; an
+invited user keeps the invited role when they sign in (AC-35 applies only to
+users who are not members yet). The functions are in `src/domain/team/`.
+
+- **AC-38** Given an admin, when they invite a user with a login, a name and
+  the role owner or collaborator, then `inviteMember` returns the member in
+  the admin's team with the login trimmed and in lower case. When that user
+  is already a member, it fails with a `ValidationError` on `userId`. A
+  non-admin gets `ForbiddenError` (`member:add`).
+- **AC-39** Given an admin and a member of their team, when they change the
+  member's role, then `changeMemberRole` returns the member with the new
+  role. An admin cannot change their own role (the team would lose its
+  admin): `ValidationError` on `role`. A non-admin, or an admin of another
+  team, gets `ForbiddenError` (`member:change_role`).
+- **AC-40** Given an admin, when they save a template with a name and items,
+  then `buildTemplate` returns a frozen template in the admin's team with the
+  given id, the trimmed name and the trimmed, non-empty items in order. A
+  non-admin gets `ForbiddenError` (`template:save`).
