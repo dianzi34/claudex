@@ -90,7 +90,8 @@ PostgreSQL schema. `src/infra/prisma/` holds `createPrismaClient(url)` and
 suites as the in-memory fakes. The Prisma client is generated into
 `src/infra/prisma/generated/` (git-ignored, built on `npm install`). The task
 is stored as rows for versions, feedback and comments, with the checklist,
-role mode and workflow value as JSON columns.
+role mode and workflow value as JSON columns. `createContainer(env)` uses these repositories when
+`DATABASE_URL` is set and the in-memory fakes otherwise.
 
 Rounds (#45, AC-27 … AC-32): `src/domain/rounds/runRound(task, deps)` runs one
 agent step and returns the next task value; it is the only place agents act,
