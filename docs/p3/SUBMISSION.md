@@ -23,10 +23,10 @@ Working with two AI assistants today means copying text between them by hand: on
 
 ## 2. Approval Requirement
 
-| Item                                                                           | Evidence                                                | Status |
-| ------------------------------------------------------------------------------ | ------------------------------------------------------- | ------ |
-| Project idea approved by professor on Slack #projects ≥ 1 week before deadline | Proposal text + approval screenshot / permalink: `TODO` | TBD    |
-| Date posted / date approved                                                    | `TODO`                                                  | TBD    |
+| Item                                                                           | Evidence                                                                                                                   | Status |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Project idea approved by professor on Slack #projects ≥ 1 week before deadline | Professor's approval in #projects: [Slack message](https://aicodingneusj.slack.com/archives/C0C0GR6048K/p1796852930004049) | ✅     |
+| Date posted / date approved                                                    | Approval message posted 2026-12-09 (Slack timestamp)                                                                       | ✅     |
 
 ## 3. Functional Requirements
 
