@@ -1,13 +1,13 @@
 ---
 title: "Two AIs, one checklist: building ClaudeX with Claude Code"
-status: first draft (Bo Pang), for review by Xinyu Li. Not published.
+status: draft by Bo Pang, edited by Xinyu Li. Not published yet.
 ---
 
 # Two AIs, one checklist: building ClaudeX with Claude Code
 
 _By Bo Pang and Xinyu Li_
 
-> **Draft note:** items marked **TBD** don't exist yet: the app screenshot, a capture of the Playwright MCP in use, the deploy URL and the video. Every other claim links to a real PR, commit, CI run or file in our [public repo](https://github.com/dianzi34/claudex).
+> **Draft note:** items marked **TBD** don't exist yet: the app screenshot and the video. Every other claim links to a real PR, commit, CI run or file in our [public repo](https://github.com/dianzi34/claudex).
 
 At one point in this project, the security reviewer we had built found a prompt-injection gap in code that Claude Code had written for us about an hour earlier. The reviewer was a Claude Code sub-agent too. That is roughly what this post is about: AI tools are good at producing work, and they are surprisingly good at checking work, as long as the checking isn't left to the same agent that did it, and a human still makes the final call.
 
@@ -181,7 +181,7 @@ The [CI pipeline](https://github.com/dianzi34/claudex/pull/55) runs these stages
 5. Playwright E2E.
 6. `npm audit`.
 7. An AI review job.
-8. Deploy (Xinyu, [#73](https://github.com/dianzi34/claudex/pull/73)): a Vercel preview for every PR and a production deploy on every merge to `main`. **TBD:** link the first production deploy.
+8. Deploy (Xinyu, [#73](https://github.com/dianzi34/claudex/pull/73)): a Vercel preview for every PR and a production deploy on every merge to `main` ([first production run](https://github.com/dianzi34/claudex/actions/runs/49732780353)). Preview and production share one Neon database, so only production deploys run migrations; a PR can't change the shared database before it is merged.
 
 We're explicit about what didn't run: until a key is configured, the AI review job writes "configured, not run" to the job summary, and E2E reports "skipped" until the tests exist. A green check that didn't run anything shouldn't pass silently.
 
@@ -189,7 +189,7 @@ Here is a [green run on `main`](https://github.com/dianzi34/claudex/actions/runs
 
 ### MCP
 
-We used the GitHub MCP server (shared in `.mcp.json`) for PR work in an earlier assignment, where `/review-pr` read PRs and posted its comments through it. In this project our sessions could not connect to it (the server rejected a malformed token header), so PR work fell back to the `gh` CLI, which the skill was written to do. The Playwright MCP server is pinned in `.mcp.json` by the E2E PR ([#70](https://github.com/dianzi34/claudex/pull/70)). **TBD:** a capture of it in use.
+We used the GitHub MCP server (shared in `.mcp.json`) for PR work in an earlier assignment, where `/review-pr` read PRs and posted its comments through it. In this project, Bo's sessions could not connect to it (the server rejected a malformed token header), so his PR work fell back to the `gh` CLI, which the skill was written to do. Xinyu's sessions did connect: a [recorded session](https://github.com/dianzi34/claudex/blob/main/docs/p3/evidence/hooks/live-session-2026-12-15.md) shows Claude listing our open PRs through the server's `list_pull_requests` tool, in the same run where both hooks fired. The Playwright MCP server is pinned in `.mcp.json` by the E2E PR ([#70](https://github.com/dianzi34/claudex/pull/70)), but we wrote the E2E tests without it.
 
 ## What went wrong, and how we caught it
 
@@ -199,7 +199,7 @@ The parts that went wrong taught us more than the parts that worked.
 - **A pipe hid a failure.** A check written as `prettier --check … | tail -1` always "succeeded", because the pipe's exit code is `tail`'s. An unformatted file was committed. We fixed it forward in a separate commit instead of rewriting history.
 - **"latest" wasn't latest.** npm's `latest` tag for Prisma pointed to a release candidate, and the stable version pinned a dependency with a high-severity advisory. We pinned the version exactly and added an `overrides` entry. `npm audit` caught it before we did.
 - **Reviews became the bottleneck.** At the end of Sprint 1, eight PRs were waiting for review. AI made writing fast; it didn't make reviewing faster. For Sprint 2 we planned two fixed review slots a day. It only half worked: reviews did come back the same day, and each of us posted several C.L.E.A.R. reviews on 12/15, but writing still outpaced them. By that evening nine of Bo's PRs were waiting, several of them stacked on each other.
-- **A confident wrong diagnosis.** Our AI review job failed after one turn at $0 cost. Claude concluded that an empty API-key variable was shadowing the OAuth token, and it sounded right. We built [#71](https://github.com/dianzi34/claudex/pull/71) to pass only the credential that is set, and the run failed exactly the same way. The fix had been aimed at the wrong cause. We said so in the PR rather than closing it quietly. One local test of the token would have told us more, faster. On the last evening the job finally ran: on [#76](https://github.com/dianzi34/claudex/pull/76#issuecomment-7761007905) it posted a full review.
+- **A confident wrong diagnosis.** Our AI review job failed after one turn at $0 cost. Claude concluded that an empty API-key variable was shadowing the OAuth token, and it sounded right. We built [#71](https://github.com/dianzi34/claudex/pull/71) to pass only the credential that is set, and the run failed exactly the same way. The fix had been aimed at the wrong cause. We said so in the PR rather than closing it quietly. One local test of the token would have told us more, faster. On the last evening the job finally ran: on [#76](https://github.com/dianzi34/claudex/pull/76#issuecomment-7761007905) it posted a full review. The likely cause was simpler than any of our theories: the terminal panel we used shows tokens masked, and the secret had been saved from that masked text. A token generated and pasted in a plain terminal worked on the first run.
 - **The same AC numbers, twice.** Twice, both of us gave new acceptance criteria the same numbers, because each Claude session picked the next "free" number from its own branch. We fixed it with forward renumbering commits. Next time, numbers like these should be handed out from one shared file.
 
 ## Security: OWASP for an app where users talk to LLMs
@@ -222,7 +222,7 @@ We also list our known gaps openly (for example, Actions pinned to tags rather t
 ## Links
 
 - Repository: https://github.com/dianzi34/claudex
-- Live demo (demo mode, no keys needed): **TBD** (#40, Xinyu)
+- Live demo (demo mode, no keys needed): https://claudex-pi.vercel.app (sign in with GitHub)
 - Video walkthrough: **TBD**
 
 _AI disclosure: this post was drafted with Claude Code from our PRs, commits and retro notes, then edited by both authors._
