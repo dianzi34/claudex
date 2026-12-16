@@ -146,6 +146,39 @@ rounds. The design, API and test layout are in
   fails with an invalid-transition error. In both cases the workflow is
   unchanged. There is no retry cap yet.
 
+**Agent role rotation (P3, #43)**
+
+Two agents (`AgentId = "claude" | "codex"`, `src/domain/ports.ts`) share the
+work: in each round one writes and the other reviews. The task's `RoleMode`
+is either `fixed` (the same writer and reviewer every round) or `alternate`
+(`first` writes in round 0, and the two swap every round). The pure function
+`assignRoles(mode, round)` in `src/domain/roles/` returns
+`{ writer, reviewer }`. `round` is the version index: 0 is the first version,
+1 the first revision, and so on (aligned with `revisionRound`). The mode is
+checked before the round. These were drafted as AC-15 … AC-20 in
+`docs/p3/PLAN.md` §10 and renumbered because the permission ACs (#34) use
+those numbers.
+
+- **AC-21** Given `fixed` mode with different `writer` and `reviewer`, when
+  `assignRoles` is called with any valid `round`, then it returns the
+  configured pair.
+- **AC-22** Given `fixed` mode with `writer === reviewer`, when `assignRoles`
+  is called, then it fails with a validation error (`field: "reviewer"`).
+- **AC-23** Given `alternate` mode with `first = "claude"`, then in round 0
+  claude writes and codex reviews, in round 1 codex writes and claude
+  reviews, and round 2 is the same as round 0. The same holds with
+  `first = "codex"`, starting from codex.
+- **AC-24** (property, checked with fast-check) Given any valid mode and any
+  `round` from 0 to 1000, then the writer and the reviewer differ.
+- **AC-25** Given a `round` that is negative, fractional, `NaN` or
+  `Infinity`, when `assignRoles` is called, then it fails with a validation
+  error (`field: "round"`).
+- **AC-26** Given a version with a recorded writer, when
+  `assertNotSelfReview(version, reviewer)` is called with that same agent as
+  the reviewer, then it fails with a validation error (`field: "reviewer"`);
+  with the other agent it returns nothing. In both cases the version is
+  unchanged.
+
 ### 4.4 Resolved questions
 
 All of these were decided in `docs/plans/workflow-state-machine.md` §7.
@@ -174,6 +207,9 @@ Actions: `task:list`, `task:view`, `task:comment`, `template:list`,
 `member:change_role`, `template:save`, `template:delete`.
 
 ### 5.1 Acceptance criteria
+
+AC-15 … AC-20 are numbered before the role-rotation ACs (AC-21 … AC-26 in
+§4.3), which were added later.
 
 **Round 6 — permissions (P3, #34)**
 
@@ -214,3 +250,31 @@ proxy (`src/proxy.ts`), which asks `routeAccess(pathname, signedIn)` in
   page (the proxy sends the user to sign-in and back). A path that only
   starts with the same letters is not public: `/api/authx` is refused and
   `/apix` is a page.
+
+## 6. Tasks and membership (P3)
+
+### 6.1 Acceptance criteria
+
+**Round 8 — creating a task and joining the team (P3, #35)**
+
+The app layer validates the form or request body with `createTaskRequest`
+(`src/contracts/`), then calls `createTask(input, actor, deps)` in
+`src/domain/tasks/`, which returns the new task for the caller to save.
+`deps` gives the current time and a new id, so the function stays pure.
+
+- **AC-33** Given an owner or an admin and a valid input, when `createTask`
+  runs, then it returns a task with the id from `deps.newId()`, the actor's
+  `teamId`, `ownerId` equal to the actor's `userId`, the given title and role
+  mode, checklist items with ids `item-1`, `item-2`, … in input order, a
+  `pending` workflow whose description, acceptance criteria (the checklist
+  texts) and `maxRevisions` come from the input, no versions, no comments,
+  and `createdAt` = `updatedAt` = `deps.now()`. The returned task is frozen
+  and the input is unchanged.
+- **AC-34** Given a collaborator, when `createTask` runs, then it throws
+  `ForbiddenError` (from `src/domain/auth/`) with `action` set to
+  `task:create`, and it does not call `deps.newId()`.
+- **AC-35** Given a signed-in user who is not yet a member of the team, when
+  they first open the app, then they join it with the role from
+  `roleForNewMember(memberCount)`: `admin` when the team has no members yet,
+  otherwise `collaborator` (least privilege; an admin can promote them, #37).
+  A negative or non-integer count throws a `ValidationError` on `memberCount`.

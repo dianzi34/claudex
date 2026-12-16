@@ -124,7 +124,7 @@ Every row in `docs/p3/SUBMISSION.md` is ✅ with a link; all eight CI stages are
 
 ## 10. Draft role rotation ACs (Bo may change them in the PR, with the reason explained)
 
-Lives in `src/domain/roles/`; continues the PRD's AC numbering (currently up to AC-14, so it starts at AC-15). `AgentId = "claude" | "codex"`.
+Lives in `src/domain/roles/`; continues the PRD's AC numbering (drafted as AC-15 … AC-20; renumbered AC-21 … AC-26 in the PRD by #43, because the permission ACs from #34 took AC-15 … AC-20). `AgentId = "claude" | "codex"`.
 
 ```ts
 type RoleMode =

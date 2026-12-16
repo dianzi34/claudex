@@ -79,6 +79,11 @@ P3 Day-0 contract (#32): `src/domain/ports.ts` declares the repositories
 repositories (#44) and live providers (#45) plug in behind the same ports.
 Routes and error codes are in `docs/API.md`.
 
+Role rotation (#43, AC-21 … AC-26): `src/domain/roles/` holds the pure
+`assignRoles(mode, round)` and `assertNotSelfReview(version, reviewer)`. They
+use the `AgentId`, `RoleMode` and `Version` types from `ports.ts` and throw the
+workflow's `ValidationError`.
+
 The scaffold's smoke test (`tests/unit/smoke.test.ts`) is deleted in R1 (plan
 §7). After that, the workflow tests cover the `@/` alias, because they import
 `@/domain/workflow`.
