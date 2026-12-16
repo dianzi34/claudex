@@ -3,8 +3,9 @@
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { createCommentRequest, ownerDecisionRequest } from "@/contracts";
-import { ForbiddenError } from "@/domain/auth";
+import { authorize, ForbiddenError } from "@/domain/auth";
 import type { Actor, Task } from "@/domain/ports";
+import { runRound } from "@/domain/rounds";
 import { addComment, decideTask } from "@/domain/tasks";
 import { WorkflowError } from "@/domain/workflow";
 import { currentActor } from "@/infra/auth/current-actor";
@@ -92,4 +93,41 @@ export async function commentAction(
       addComment(task, actor, parsed.data, { now, newId: randomUUID }),
     previous,
   );
+}
+
+/**
+ * Runs one agent step (one write or one review) for the task's owner (#45).
+ * The task is saved even when the agent failed, so the failure is recorded
+ * and the owner can retry.
+ */
+export async function runStepAction(
+  taskId: string,
+  previous: ActionState,
+): Promise<ActionState> {
+  const loaded = await load(taskId);
+  if (!loaded) return { error: "Task not found." };
+  const { task, actor } = loaded;
+  if (
+    !authorize(actor, "task:run_round", {
+      teamId: task.teamId,
+      ownerId: task.ownerId,
+    })
+  ) {
+    return { error: "You are not allowed to do that." };
+  }
+  const { tasks, agents, now } = getContainer();
+  let agentError: string | null;
+  try {
+    const result = await runRound(task, { agents, now });
+    await tasks.save(result.task);
+    agentError = result.agentError?.message ?? null;
+  } catch (error) {
+    if (error instanceof WorkflowError) return { error: error.message };
+    throw error;
+  }
+  revalidatePath(`/tasks/${taskId}`);
+  const done = (previous.done ?? 0) + 1;
+  return agentError
+    ? { error: `The agent failed: ${agentError} You can retry.`, done }
+    : { done };
 }
