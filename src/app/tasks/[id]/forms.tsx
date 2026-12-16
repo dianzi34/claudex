@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef } from "react";
 import {
   commentAction,
   decideAction,
+  runStepAction,
   type ActionState,
 } from "@/app/tasks/[id]/actions";
 
@@ -109,6 +110,36 @@ export function CommentForm({
         className="self-start rounded bg-black px-4 py-2 text-white disabled:opacity-50"
       >
         Comment
+      </button>
+      <Message state={state} />
+    </form>
+  );
+}
+
+export function RunStepForm({
+  taskId,
+  label,
+}: {
+  taskId: string;
+  label: string;
+}) {
+  const [state, action, pending] = useActionState(
+    runStepAction.bind(null, taskId),
+    {},
+  );
+  return (
+    <form
+      action={action}
+      aria-label="Run next step"
+      aria-busy={pending}
+      className="flex flex-col gap-2 rounded border border-gray-200 p-4"
+    >
+      <button
+        type="submit"
+        disabled={pending}
+        className="self-start rounded bg-black px-4 py-2 text-white disabled:opacity-50"
+      >
+        {pending ? "Running…" : label}
       </button>
       <Message state={state} />
     </form>

@@ -2,9 +2,10 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { CommentForm, DecisionForm } from "@/app/tasks/[id]/forms";
+import { CommentForm, DecisionForm, RunStepForm } from "@/app/tasks/[id]/forms";
 import { roleSummary, STATE_LABEL } from "@/app/tasks/labels";
 import { authorize } from "@/domain/auth";
+import { assignRoles } from "@/domain/roles";
 import type { Task, Version } from "@/domain/ports";
 import { currentActor } from "@/infra/auth/current-actor";
 import { getContainer } from "@/infra/container";
@@ -130,6 +131,7 @@ async function TaskDetail({ params, searchParams }: PageProps<"/tasks/[id]">) {
     ownerId: task.ownerId,
   });
   const { workflow } = task;
+  const runLabel = nextStepLabel(task);
 
   return (
     <div className="flex flex-col gap-6">
@@ -168,6 +170,10 @@ async function TaskDetail({ params, searchParams }: PageProps<"/tasks/[id]">) {
           ))}
         </ol>
       </section>
+
+      {isOwner && runLabel ? (
+        <RunStepForm taskId={task.id} label={runLabel} />
+      ) : null}
 
       {isOwner && workflow.state === "awaiting_human" ? (
         <DecisionForm taskId={task.id} />
@@ -234,4 +240,17 @@ export default function TaskPage(props: PageProps<"/tasks/[id]">) {
       </Suspense>
     </main>
   );
+}
+
+/** The run button's label, or null when no agent step is due. */
+function nextStepLabel(task: Task): string | null {
+  const { state, revisionRound } = task.workflow;
+  const { writer, reviewer } = assignRoles(task.roleMode, revisionRound);
+  const name = (agent: string) => (agent === "claude" ? "Claude" : "Codex");
+  if (state === "pending" || state === "generating") {
+    return `Run next step: ${name(writer)} writes`;
+  }
+  if (state === "revising") return `Run next step: ${name(writer)} revises`;
+  if (state === "in_review") return `Run next step: ${name(reviewer)} reviews`;
+  return null;
 }
