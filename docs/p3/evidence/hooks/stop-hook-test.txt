@@ -1,0 +1,58 @@
+# Condensed excerpt of the hook script output (run directly with Stop JSON on stdin, macOS).
+# Sections 1-4: first version (npx/npm). Sections 5-8: after the #56 review fix (local bins run through Node).
+
+$ # 1) Stop hook on a clean tree (typecheck + 193 tests pass)
+exit code: 0  (no output = Claude may stop)
+
+$ # 2) a failing test is added (tests/unit/zz-broken.test.ts), Claude tries to stop
+decision: block
+reason (first line): Stop hook: tests failed. Fix them before finishing, or, if this is an intentional TDD red step and the only failures are the new red tests, say so to the user and stop.
+ Test Files  1 failed | 13 passed (14)
+      Tests  1 failed | 193 passed (194)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/unit/zz-broken.test.ts > deliberately broken
+AssertionError: expected 1 to be 2 // Object.is equality
+
+$ # 3) same failure, but Claude is already continuing because of the hook (stop_hook_active=true)
+Stop hook: tests still failing.
+exit code: 0  (no JSON = not blocked again, no loop)
+
+$ # 4) a type error is added (src/zz-broken.ts)
+decision: block
+Stop hook: typecheck failed. Fix them before finishing, or, if this is an intentional TDD red step and the only failures are the new red tests, say so to the user and stop.
+### typecheck failed
+src/zz-broken.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.
+
+$ # --- after the review fix: tools run as `node node_modules/<pkg>/<bin>`, no npx/npm, no shell ---
+$ # 5) clean tree (typecheck + 290 tests pass)
+exit code: 0  (no output = Claude may stop)
+
+$ # 6) a failing test is added (tests/unit/zz-broken.test.ts)
+decision: block
+Stop hook: tests failed. Fix them before finishing, or, if this is an intentional TDD red step and the only failures are the new red tests, say so to the user and stop.
+### tests failed
+ ❯ tests/unit/zz-broken.test.ts (1 test | 1 failed) 4ms
+ Test Files  1 failed | 15 passed (16)
+      Tests  1 failed | 290 passed (291)
+
+$ # 7) same failure with stop_hook_active=true
+Stop hook: tests still failing.
+stdout: 0 bytes  (not blocked again, no loop)
+
+$ # 8) the tools can't start (project with an empty node_modules)
+stop-typecheck-test: next typegen not found (next/dist/bin/next)
+stop-typecheck-test: typecheck not found (typescript/bin/tsc)
+stop-typecheck-test: tests not found (vitest/vitest.mjs)
+exit code: 0, stdout: 0 bytes  (reported, not blocked with empty details)
+
+$ # --- after Xinyu's re-review: a step that can't run no longer hides the other steps' results ---
+$ # 9) next and vitest missing, tsc present, and a real type error in bad.ts
+stop-typecheck-test: next typegen not found (next/dist/bin/next)
+stop-typecheck-test: tests not found (vitest/vitest.mjs)
+decision: block
+### typecheck failed
+bad.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.
+$ # (before this fix the hook exited 0 here: the type error slipped through)
+
+$ # 10) clean tree again
+stdout: 0 bytes  (Claude may stop)
