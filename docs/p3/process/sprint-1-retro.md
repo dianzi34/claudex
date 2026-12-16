@@ -81,4 +81,14 @@ through yet.
 
 ## Xinyu's points
 
-TBD (waiting for Xinyu's input).
+Added on 12/15 (evening) by Xinyu Li.
+
+- **Went well:** the Day-0 contract (#51) let us build in parallel without
+  waiting on each other; strict red/green, with each of us re-running the
+  other's commits one by one; the Gitleaks pre-commit and the
+  Co-Authored-By hook (#52) worked from day one.
+- **Didn't go well:** Sprint 1 started late (12/13); I missed both 12/14
+  standups, so I have one Sprint 1 entry; #53 sat stacked on #51 waiting for
+  review, which delayed the UI.
+- **Change:** standups at fixed times; small PRs merged within hours; fewer
+  stacked PRs.
