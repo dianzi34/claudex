@@ -1,13 +1,11 @@
 ---
 title: "Two AIs, one checklist: building ClaudeX with Claude Code"
-status: draft by Bo Pang, edited by Xinyu Li. Not published yet.
+status: published on dev.to (https://dev.to/suprcp/two-ais-one-checklist-building-claudex-with-claude-code-2o8m)
 ---
 
 # Two AIs, one checklist: building ClaudeX with Claude Code
 
 _By Bo Pang and Xinyu Li_
-
-> **Draft note:** the only item marked **TBD** is the video. Every other claim links to a real PR, commit, CI run or file in our [public repo](https://github.com/dianzi34/claudex).
 
 At one point in this project, the security reviewer we had built found a prompt-injection gap in code that Claude Code had written for us about an hour earlier. The reviewer was a Claude Code sub-agent too. That is roughly what this post is about: AI tools are good at producing work, and they are surprisingly good at checking work, as long as the checking isn't left to the same agent that did it, and a human still makes the final call.
 
@@ -225,6 +223,6 @@ We also list our known gaps openly (for example, Actions pinned to tags rather t
 
 - Repository: https://github.com/dianzi34/claudex
 - Live demo (demo mode, no keys needed): https://claudex-pi.vercel.app (sign in with GitHub)
-- Video walkthrough: **TBD**
+- Video walkthrough: https://youtu.be/Ax9qVX1mKqM
 
 _AI disclosure: this post was drafted with Claude Code from our PRs, commits and retro notes, then edited by both authors._
