@@ -6,7 +6,8 @@ Applies to all domain code: the workflow state machine
 (`src/domain/rounds/` and `src/infra/agents/`, AC-27 … AC-32, also in §4.3), the permission check
 (`src/domain/auth/`, PRD Section 5, AC-15 … AC-19 in §5.1) and task
 creation and membership (`src/domain/tasks/`, `src/domain/auth/`, PRD Section
-6, AC-33 … AC-35).
+6, AC-33 … AC-35), plus the task API handlers (`src/app/api/_lib/`, PRD
+Section 7, AC-41 … AC-46).
 
 ## 1. TDD cycle
 
@@ -65,6 +66,10 @@ No AI attribution trailers in commits (see `CLAUDE.md`).
   `demo-run.test.ts`, agent errors (AC-30) in `agent-failure.test.ts` and the
   limits (AC-31) in `limits.test.ts`; the demo/live provider choice (AC-32) is
   in `tests/unit/infra/agent-providers.test.ts`.
+  The task API handlers (AC-41 … AC-46) are in
+  `tests/unit/app/api/task-handlers.test.ts`, with helpers in
+  `tests/unit/app/api/fixtures.ts`; the route files only wire the session
+  and the container to them.
 - Shared helpers (`validInput()`, `workflowIn(state, opts)`) live in
   `tests/unit/workflow/fixtures.ts`. It isn't a `*.test.ts` file, so Vitest
   doesn't run it as a test.
@@ -130,7 +135,16 @@ npm run test:watch                                # watch mode while in a cycle
 npx vitest run tests/unit/workflow/review.test.ts       # single file
 npx vitest run -t "AC-06"                         # single AC / test by name
 npm run test:coverage                             # v8 coverage (text + coverage/ html)
+npx playwright test                               # E2E, see below
 ```
+
+**E2E (#38).** Playwright specs live in `tests/e2e/*.spec.ts`, so Vitest
+doesn't collect them. `playwright.config.ts` builds the app and starts it on
+port 3100 with `APP_MODE=demo` and `E2E_TEST_LOGIN=1`, which adds a
+test-only Credentials sign-in ("E2E test login", any lowercase username).
+That sign-in exists only when `e2eLoginEnabled` allows it (PRD AC-47): never
+on Vercel and never in live mode. Run `npx playwright install chromium` once
+first. CI runs the same command in job 5.
 
 Before opening a PR: `npm run lint`, `npm run typecheck`,
 `npm run format:check`, `npm test`.
