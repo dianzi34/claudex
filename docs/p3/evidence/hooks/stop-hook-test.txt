@@ -44,3 +44,15 @@ stop-typecheck-test: next typegen not found (next/dist/bin/next)
 stop-typecheck-test: typecheck not found (typescript/bin/tsc)
 stop-typecheck-test: tests not found (vitest/vitest.mjs)
 exit code: 0, stdout: 0 bytes  (reported, not blocked with empty details)
+
+$ # --- after Xinyu's re-review: a step that can't run no longer hides the other steps' results ---
+$ # 9) next and vitest missing, tsc present, and a real type error in bad.ts
+stop-typecheck-test: next typegen not found (next/dist/bin/next)
+stop-typecheck-test: tests not found (vitest/vitest.mjs)
+decision: block
+### typecheck failed
+bad.ts(1,14): error TS2322: Type 'string' is not assignable to type 'number'.
+$ # (before this fix the hook exited 0 here: the type error slipped through)
+
+$ # 10) clean tree again
+stdout: 0 bytes  (Claude may stop)

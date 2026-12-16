@@ -66,6 +66,9 @@ const checks = [
   run("tests", "vitest/vitest.mjs", ["run"]),
 ];
 
+// A step that couldn't run (missing, failed to start, timed out) is reported
+// but never blocks on its own. The other steps are still judged, so a real
+// type error or failing test can't slip through because another step timed out.
 const problems = [typegen, ...checks].filter((step) => step.problem);
 if (problems.length > 0) {
   process.stderr.write(
@@ -73,10 +76,9 @@ if (problems.length > 0) {
       .map((step) => `stop-typecheck-test: ${step.label} ${step.problem}\n`)
       .join(""),
   );
-  process.exit(0);
 }
 
-const failed = checks.filter((check) => !check.ok);
+const failed = checks.filter((check) => !check.ok && !check.problem);
 
 if (failed.length === 0) process.exit(0);
 
