@@ -64,3 +64,25 @@ Two per day (morning, evening) during the 2-day sprints.
 - **Blockers:** The "Run next step" button waits for #59 (stacked on #54).
   #63 → #64 → #69 are stacked, so they need Bo's reviews in that order.
   #65's ACs still need renumbering from AC-41.
+
+### 2026-12-15 night
+
+- **Done:** Learned the deadline is tonight (11:59pm PT), not 12/16, and
+  moved tomorrow's plan to tonight. Opened #73 (#40): `deploy.yml` adds
+  stage 8 (Vercel preview per PR; first run passed) and stage 9
+  (production on main). Set up the Vercel project, a free Neon database
+  and the production GitHub OAuth app; turned off Vercel's own Git
+  deploys after it auto-deployed `main` once. Posted first reviews of
+  #58, #59, #60, #61, #62 and #68. Merged #64, #69 and #67 after Bo's
+  approvals. Wrote the Sprint 2 retro and my reflection. Filled my rows in
+  SUBMISSION.md (#74) and captured a live Claude Code session showing
+  both hooks and a GitHub MCP call, plus the `/memory` screenshot. Opened
+  #75: the "Run next step" button, tested by hand in demo mode. Drafted
+  the demo slides and video script.
+- **Next:** Record the video with Bo. After Bo's merges: retarget #75 to
+  `main`, merge #73 for the first Actions production deploy, check sign-in
+  on the production URL, and finish SUBMISSION and the Showcase form.
+- **Blockers:** Waiting on Bo: #59 (blocks #75), #73 review and OK for
+  production, #71 (stage 7 fails on every PR without it), #72 (#74 is
+  stacked on it) and the container → Prisma switch (without it, data on
+  Vercel is in memory and can be lost).
