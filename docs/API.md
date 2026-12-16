@@ -6,6 +6,8 @@ Request schemas live in `src/contracts/index.ts` (zod); shared types (`Task`,
 `Version`, `Member`, …) live in `src/domain/ports.ts`. Every route needs a
 signed-in user; the actor's team and role come from the session, never from
 the request body. Permission checks use `authorize(actor, action)` (#34).
+The task routes are thin wrappers around the handlers in
+`src/app/api/_lib/task-handlers.ts` (PRD Section 7, #65).
 
 ## Routes
 
